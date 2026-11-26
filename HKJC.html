@@ -284,7 +284,18 @@
         </div>
     </main>
 
-    <!-- 💡 Popup Dialog：確認清空全部心水及不信任馬 / 完成提示 -->
+    <!-- 💡 手機版右下角浮動快速切換按鈕（賠率 <-> 筆記） -->
+    <button
+        id="mobileFloatingSwitchBtn"
+        type="button"
+        onclick="togglePageModeMobile()"
+        aria-label="切換賠率與筆記"
+        class="md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-blue-950 text-white text-xs font-extrabold shadow-lg border border-blue-800 active:scale-95 transition">
+        <span id="mobileFloatingIcon">📝</span>
+        <span id="mobileFloatingLabel">筆記</span>
+    </button>
+
+    <!-- 💡 Popup Dialog：確認清空全部筆記、賽日及賽果 / 完成提示 -->
     <div id="actionPopupDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
         <div class="bg-white border border-gray-200 rounded-xl shadow-xl max-w-xs w-full p-4 space-y-3">
             <h3 id="popupTitle" class="text-sm font-extrabold text-blue-950">確認操作</h3>
@@ -306,7 +317,7 @@
     </div>
 
     <!-- 頁尾 -->
-    <footer class="bg-white border-t border-gray-200 text-center py-2.5 text-xs text-gray-400 mt-4">
+    <footer class="bg-white border-t border-gray-200 text-center py-2.5 pb-16 md:pb-2.5 text-xs text-gray-400 mt-4">
         HKJC Real-Time Odds & Racecard Monitor &bull; Mobile Optimized Edition
     </footer>
 
@@ -332,6 +343,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             populateHorseDropdowns(null);
+            updateFloatingButtonUI();
             renderNotesMeetingBadges();
             loadMeetingsConfig();
             renderDefaultGearConfig();
@@ -469,6 +481,28 @@
             return hName ? `${cleanNum} 號 ${hName}` : `${cleanNum} 號`;
         }
 
+        // 💡 更新手機右下角浮動按鈕文字與樣式
+        function updateFloatingButtonUI() {
+            const btn = document.getElementById('mobileFloatingSwitchBtn');
+            const iconEl = document.getElementById('mobileFloatingIcon');
+            const labelEl = document.getElementById('mobileFloatingLabel');
+            if (!btn || !iconEl || !labelEl) return;
+
+            if (pageMode === 'notes') {
+                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-emerald-700 text-white text-xs font-extrabold shadow-lg border border-emerald-600 active:scale-95 transition';
+                iconEl.textContent = '📊';
+                labelEl.textContent = '賠率';
+            } else {
+                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-blue-950 text-white text-xs font-extrabold shadow-lg border border-blue-800 active:scale-95 transition';
+                iconEl.textContent = '📝';
+                labelEl.textContent = '筆記';
+            }
+        }
+
+        function togglePageModeMobile() {
+            setPageMode(pageMode === 'odds' ? 'notes' : 'odds');
+        }
+
         // 💡 同一頁模式切換（筆記頁隱藏頁面上方賽事資料區及常用馬匹配備代號說明）
         function setPageMode(mode) {
             pageMode = mode;
@@ -495,8 +529,10 @@
                 oddsSection.classList.remove('hidden');
                 tabOdds.className = 'px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition';
                 tabNotes.className = 'px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition';
+                renderRaceViews();
                 renderBottomPickPanel();
             }
+            updateFloatingButtonUI();
             scrollToTop();
         }
 
@@ -546,6 +582,51 @@
             return allRaceNotes[key];
         }
 
+        // 💡 取得馬匹的下拉選單鍵值（與 populateHorseDropdowns 一致）
+        function getRunnerOptionKey(runner, idx) {
+            const numKey = normalizeNo(runner?.horseNo);
+            if (numKey) return numKey;
+            const hName = String(runner?.horseName || '').trim();
+            return hName ? `RES_${idx}_${hName}` : `RES_${idx}`;
+        }
+
+        // 💡 判斷某匹馬在當前場次筆記中是否被選為「心水」或「避險（不可信任）」
+        function getRunnerHighlightStatus(runner, idx, raceNo) {
+            const note = allRaceNotes[getNoteKey(raceNo)];
+            if (!note) return null;
+
+            const runnerKey = getRunnerOptionKey(runner, idx);
+            const numKey = normalizeNo(runner?.horseNo);
+
+            const isMatch = (val) => {
+                const v = String(val || '').trim();
+                if (!v) return false;
+                if (v === runnerKey) return true;
+                if (numKey && normalizeNo(v) === numKey) return true;
+                return false;
+            };
+
+            const ranks = [
+                { val: note.rank1, label: '第1名' },
+                { val: note.rank2, label: '第2名' },
+                { val: note.rank3, label: '第3名' },
+                { val: note.rank4, label: '第4名' }
+            ];
+            const matchedRanks = ranks.filter(r => isMatch(r.val)).map(r => r.label);
+            const isUntrust = isMatch(note.untrust1) || isMatch(note.untrust2);
+
+            if (matchedRanks.length > 0 && isUntrust) {
+                return { type: 'both', rankLabels: matchedRanks };
+            }
+            if (matchedRanks.length > 0) {
+                return { type: 'pick', rankLabels: matchedRanks };
+            }
+            if (isUntrust) {
+                return { type: 'untrust', rankLabels: [] };
+            }
+            return null;
+        }
+
         // 💡 根據目前場次實際出賽馬匹動態產生下拉選單（後備馬顯示「後備 - 馬名」，唔顯示「號」）
         function populateHorseDropdowns(raceObj) {
             const selectIds = ['pickRank1', 'pickRank2', 'pickRank3', 'pickRank4', 'pickUntrust1', 'pickUntrust2'];
@@ -554,8 +635,7 @@
             let optionsHtml = '<option value="">-- 未揀 --</option>';
             if (runners.length > 0) {
                 runners.forEach((r, idx) => {
-                    const numKey = normalizeNo(r.horseNo);
-                    const val = numKey || (r.horseName ? `RES_${idx}_${String(r.horseName).trim()}` : `RES_${idx}`);
+                    const val = getRunnerOptionKey(r, idx);
                     const label = formatHorseLabel(r.horseNo, r);
                     optionsHtml += `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`;
                 });
@@ -585,7 +665,7 @@
 
             populateHorseDropdowns(raceObj);
 
-            const note = ensureNoteRecord(raceNoDisplay);
+            const note = allRaceNotes[getNoteKey(raceNoDisplay)] || {};
             document.getElementById('pickRank1').value = note.rank1 || '';
             document.getElementById('pickRank2').value = note.rank2 || '';
             document.getElementById('pickRank3').value = note.rank3 || '';
@@ -600,6 +680,7 @@
             note[field] = value;
             captureResultSnapshotForRace(globalRacesData[selectedRaceIndex]);
             saveAllNotes();
+            renderRaceViews();
             renderNotesMeetingBadges();
             if (pageMode === 'notes') renderNotesOverview();
         }
@@ -608,15 +689,16 @@
             const key = getNoteKey(getActiveRaceNo());
             delete allRaceNotes[key];
             saveAllNotes();
+            renderRaceViews();
             renderBottomPickPanel();
             renderNotesMeetingBadges();
             if (pageMode === 'notes') renderNotesOverview();
         }
 
-        // 💡 Popup Dialog 控制
+        // 💡 Popup Dialog 控制：清空所有舊賽日、心水、不信任馬及賽果快照
         function openClearAllDialog() {
-            document.getElementById('popupTitle').textContent = '清空全部選擇';
-            document.getElementById('popupMessage').textContent = `確定要清空 ${formatMeetingDateStr(currentMeetingDate)}（${currentVenueCode}）全部已選心水、不信任馬及備註嗎？`;
+            document.getElementById('popupTitle').textContent = '清空全部筆記與舊賽日';
+            document.getElementById('popupMessage').textContent = '確定要清空所有已儲存的賽日、心水、不信任馬、備註及賽果記錄嗎？';
             document.getElementById('popupConfirmButtons').classList.remove('hidden');
             document.getElementById('popupDoneButtons').classList.add('hidden');
             document.getElementById('actionPopupDialog').classList.remove('hidden');
@@ -627,25 +709,39 @@
         }
 
         function confirmClearAllSelectedPicks() {
-            const prefix = `${currentMeetingDate}_${currentVenueCode}_R`;
-            Object.keys(allRaceNotes).forEach(k => {
-                if (k.startsWith(prefix)) {
-                    const n = allRaceNotes[k];
-                    n.rank1 = '';
-                    n.rank2 = '';
-                    n.rank3 = '';
-                    n.rank4 = '';
-                    n.untrust1 = '';
-                    n.untrust2 = '';
-                    n.remark = '';
+            allRaceNotes = {};
+            expandedRaceNos = {};
+            try {
+                localStorage.removeItem(NOTES_STORAGE_KEY);
+            } catch (e) {
+                saveAllNotes();
+            }
+
+            let switchedMeeting = false;
+            if (meetingsList.length > 0) {
+                const isCurrentInList = meetingsList.some(m => m.date === currentMeetingDate && m.venue === currentVenueCode);
+                if (!isCurrentInList) {
+                    currentMeetingDate = meetingsList[0].date;
+                    currentVenueCode = meetingsList[0].venue;
+                    selectedRaceIndex = 0;
+                    globalRacesData = [];
+                    switchedMeeting = true;
                 }
-            });
-            saveAllNotes();
+            }
+
+            renderMeetingBadges();
+            renderNotesMeetingBadges();
+            renderRaceViews();
             renderBottomPickPanel();
             renderNotesOverview();
 
+            if (switchedMeeting) {
+                fetchFullData();
+                startAutoRefresh(15);
+            }
+
             document.getElementById('popupTitle').textContent = '已完成';
-            document.getElementById('popupMessage').textContent = '已清空全部心水及不信任馬。';
+            document.getElementById('popupMessage').textContent = '已清空所有賽日、筆記及賽果記錄。';
             document.getElementById('popupConfirmButtons').classList.add('hidden');
             document.getElementById('popupDoneButtons').classList.remove('hidden');
         }
@@ -1503,6 +1599,19 @@
             banner.className = `text-xs px-3 py-1 rounded-md transition-all duration-200 ${colorClass}`;
         }
 
+        // 💡 產生排位表內的心水 / 避險高亮標籤 HTML
+        function buildHighlightTagsHtml(hl) {
+            if (!hl) return '';
+            const tags = [];
+            if (hl.type === 'pick' || hl.type === 'both') {
+                tags.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-600 text-white whitespace-nowrap">心水 ${escapeHtml(hl.rankLabels.join('/'))}</span>`);
+            }
+            if (hl.type === 'untrust' || hl.type === 'both') {
+                tags.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-red-600 text-white whitespace-nowrap">避險</span>`);
+            }
+            return tags.join(' ');
+        }
+
         function renderMobileList() {
             const container = document.getElementById('mobileRunnersContainer');
             container.innerHTML = '';
@@ -1513,20 +1622,35 @@
             }
 
             const currentRace = globalRacesData[selectedRaceIndex];
-            currentRace.runners.forEach(r => {
+            currentRace.runners.forEach((r, idx) => {
                 const itemDiv = document.createElement('div');
                 const isScr = (r.status === 'SCR' || r.status === 'SCRATCHED' || r.winOdds === 'SCR' || r.plaOdds === 'SCR');
+                const hl = getRunnerHighlightStatus(r, idx, currentRace.raceNo);
+                const tagsHtml = buildHighlightTagsHtml(hl);
 
-                itemDiv.className = isScr ? "bg-gray-50 p-3 text-gray-400" : "p-3 hover:bg-slate-50 transition";
+                let rowBgClass = 'p-3 hover:bg-slate-50 transition';
+                if (isScr) {
+                    rowBgClass = 'bg-gray-50 p-3 text-gray-400';
+                } else if (hl) {
+                    if (hl.type === 'both') {
+                        rowBgClass = 'p-3 bg-amber-50/80 border-l-4 border-amber-500 transition';
+                    } else if (hl.type === 'pick') {
+                        rowBgClass = 'p-3 bg-emerald-50/80 border-l-4 border-emerald-500 transition';
+                    } else if (hl.type === 'untrust') {
+                        rowBgClass = 'p-3 bg-red-50/80 border-l-4 border-red-500 transition';
+                    }
+                }
+                itemDiv.className = rowBgClass;
 
                 if (isScr) {
                     itemDiv.innerHTML = `
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-3">
-                                <span class="font-bold text-gray-400 w-6 text-center">${escapeHtml(r.horseNo)}</span>
-                                <span class="font-medium text-gray-400 line-through">${escapeHtml(r.horseName)}</span>
+                            <div class="flex items-center space-x-2 min-w-0">
+                                <span class="font-bold text-gray-400 w-6 text-center flex-shrink-0">${escapeHtml(r.horseNo)}</span>
+                                <span class="font-medium text-gray-400 line-through truncate">${escapeHtml(r.horseName)}</span>
+                                ${tagsHtml}
                             </div>
-                            <span class="text-xs text-gray-500 font-bold bg-gray-200 px-2 py-0.5 rounded">退出</span>
+                            <span class="text-xs text-gray-500 font-bold bg-gray-200 px-2 py-0.5 rounded flex-shrink-0">退出</span>
                         </div>
                     `;
                 } else {
@@ -1535,13 +1659,21 @@
                     const jockeyText = (r.jockey && String(r.jockey).trim() !== '-') ? String(r.jockey).trim() : '-';
                     const trainerText = (r.trainer && String(r.trainer).trim() !== '-') ? String(r.trainer).trim() : '-';
 
+                    let noBadgeClass = 'font-bold text-gray-900 bg-slate-100 rounded px-2 py-0.5 text-xs text-center flex-shrink-0';
+                    if (hl?.type === 'pick') noBadgeClass = 'font-extrabold text-white bg-emerald-600 rounded px-2 py-0.5 text-xs text-center flex-shrink-0';
+                    else if (hl?.type === 'untrust') noBadgeClass = 'font-extrabold text-white bg-red-600 rounded px-2 py-0.5 text-xs text-center flex-shrink-0';
+                    else if (hl?.type === 'both') noBadgeClass = 'font-extrabold text-white bg-amber-600 rounded px-2 py-0.5 text-xs text-center flex-shrink-0';
+
                     itemDiv.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center space-x-2 min-w-0">
-                                <span class="font-bold text-gray-900 bg-slate-100 rounded px-2 py-0.5 text-xs text-center flex-shrink-0">${escapeHtml(r.horseNo)}</span>
-                                <div class="truncate">
-                                    <span class="font-bold text-blue-950 text-base">${escapeHtml(r.horseName)}</span>
-                                    <span class="text-[11px] text-gray-400 ml-1">${escapeHtml(r.horseNameEn)}</span>
+                                <span class="${noBadgeClass}">${escapeHtml(r.horseNo)}</span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center flex-wrap gap-1">
+                                        <span class="font-bold text-blue-950 text-base">${escapeHtml(r.horseName)}</span>
+                                        ${tagsHtml}
+                                    </div>
+                                    <span class="text-[11px] text-gray-400 block truncate">${escapeHtml(r.horseNameEn)}</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2 flex-shrink-0">
@@ -1564,15 +1696,15 @@
                                 <span class="text-gray-500">負:</span>
                                 <strong class="text-gray-900 whitespace-nowrap">${escapeHtml(r.weight)}</strong>
                             </div>
-                            <div class="flex flex-col bg-gray-100 px-2 py-0.5 rounded flex-shrink-0">
+                            <div class="flex flex-col bg-white/80 border border-gray-200/70 px-2 py-0.5 rounded flex-shrink-0">
                                 <span class="text-gray-500 leading-tight">騎:</span>
                                 <span class="text-gray-900 font-medium whitespace-nowrap leading-tight">${escapeHtml(jockeyText)}</span>
                             </div>
-                            <div class="flex flex-col bg-gray-100 px-2 py-0.5 rounded flex-shrink-0">
+                            <div class="flex flex-col bg-white/80 border border-gray-200/70 px-2 py-0.5 rounded flex-shrink-0">
                                 <span class="text-gray-500 leading-tight">練:</span>
                                 <span class="text-gray-800 whitespace-nowrap leading-tight">${escapeHtml(trainerText)}</span>
                             </div>
-                            <div class="flex flex-col bg-gray-100 px-2 py-0.5 rounded flex-shrink-0">
+                            <div class="flex flex-col bg-white/80 border border-gray-200/70 px-2 py-0.5 rounded flex-shrink-0">
                                 <span class="text-gray-500 leading-tight">近:</span>
                                 <span class="font-mono text-[11px] text-gray-800 whitespace-nowrap leading-tight">${escapeHtml(r.last6run)}</span>
                             </div>
@@ -1593,19 +1725,35 @@
             }
 
             const currentRace = globalRacesData[selectedRaceIndex];
-            currentRace.runners.forEach(r => {
+            currentRace.runners.forEach((r, idx) => {
                 const tr = document.createElement('tr');
                 const isScr = (r.status === 'SCR' || r.status === 'SCRATCHED' || r.winOdds === 'SCR' || r.plaOdds === 'SCR');
+                const hl = getRunnerHighlightStatus(r, idx, currentRace.raceNo);
+                const tagsHtml = buildHighlightTagsHtml(hl);
 
-                tr.className = isScr ? "bg-gray-50 border-b border-gray-100" : "hover:bg-gray-50 transition border-b border-gray-100";
+                let trClass = 'hover:bg-gray-50 transition border-b border-gray-100';
+                if (isScr) {
+                    trClass = 'bg-gray-50 border-b border-gray-100';
+                } else if (hl) {
+                    if (hl.type === 'both') {
+                        trClass = 'bg-amber-50/80 hover:bg-amber-100/70 transition border-b border-gray-200 border-l-4 border-l-amber-500';
+                    } else if (hl.type === 'pick') {
+                        trClass = 'bg-emerald-50/80 hover:bg-emerald-100/70 transition border-b border-gray-200 border-l-4 border-l-emerald-500';
+                    } else if (hl.type === 'untrust') {
+                        trClass = 'bg-red-50/80 hover:bg-red-100/70 transition border-b border-gray-200 border-l-4 border-l-red-500';
+                    }
+                }
+                tr.className = trClass;
+
                 const parsedRating = parseInt(r.rating, 10);
                 const displayRating = (!isNaN(parsedRating) && parsedRating !== 0) ? parsedRating : (r.rating || '-');
 
                 if (isScr) {
                     tr.innerHTML = `
-                        <td class="py-2.5 px-3 text-center font-bold text-gray-400">${r.horseNo}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-gray-400">${escapeHtml(r.horseNo)}</td>
                         <td class="py-2.5 px-3 font-medium text-gray-400">
-                            ${r.horseName} <span class="text-xs font-normal text-gray-300 ml-1">${r.horseNameEn}</span>
+                            ${escapeHtml(r.horseName)} <span class="text-xs font-normal text-gray-300 ml-1">${escapeHtml(r.horseNameEn)}</span>
+                            <span class="ml-1">${tagsHtml}</span>
                         </td>
                         <td colspan="7" class="py-2.5 px-3 text-center text-gray-400 text-xs font-medium tracking-wide">(退出)</td>
                         <td class="py-2.5 px-3 text-right"><span class="odds-badge odds-scr">退出</span></td>
@@ -1615,19 +1763,20 @@
                     const winClass = getBadgeClass(r.winStyle);
                     const plaClass = getBadgeClass(r.plaStyle);
                     tr.innerHTML = `
-                        <td class="py-2.5 px-3 text-center font-bold text-gray-900">${r.horseNo}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-gray-900">${escapeHtml(r.horseNo)}</td>
                         <td class="py-2.5 px-3 font-semibold text-blue-950">
-                            ${r.horseName} <span class="text-xs font-normal text-gray-400 ml-1">${r.horseNameEn}</span>
+                            ${escapeHtml(r.horseName)} <span class="text-xs font-normal text-gray-400 ml-1">${escapeHtml(r.horseNameEn)}</span>
+                            <span class="ml-1.5 inline-flex items-center gap-1">${tagsHtml}</span>
                         </td>
-                        <td class="py-2.5 px-3 text-center text-gray-700 font-medium">${r.draw}</td>
-                        <td class="py-2.5 px-3 text-center text-gray-700">${r.weight}</td>
-                        <td class="py-2.5 px-3 text-gray-800">${r.jockey}</td>
-                        <td class="py-2.5 px-3 text-gray-700 text-xs">${r.trainer}</td>
-                        <td class="py-2.5 px-3 text-center text-gray-700">${displayRating}</td>
-                        <td class="py-2.5 px-3 text-center text-xs text-gray-600 font-mono">${r.last6run}</td>
-                        <td class="py-2.5 px-3 text-center text-xs text-mono font-bold text-gray-700">${r.gearInfo}</td>
-                        <td class="py-2.5 px-3 text-right"><span class="odds-badge ${winClass}">${r.winOdds || '-'}</span></td>
-                        <td class="py-2.5 px-3 text-right"><span class="odds-badge ${plaClass}">${r.plaOdds || '-'}</span></td>
+                        <td class="py-2.5 px-3 text-center text-gray-700 font-medium">${escapeHtml(r.draw)}</td>
+                        <td class="py-2.5 px-3 text-center text-gray-700">${escapeHtml(r.weight)}</td>
+                        <td class="py-2.5 px-3 text-gray-800">${escapeHtml(r.jockey)}</td>
+                        <td class="py-2.5 px-3 text-gray-700 text-xs">${escapeHtml(r.trainer)}</td>
+                        <td class="py-2.5 px-3 text-center text-gray-700">${escapeHtml(displayRating)}</td>
+                        <td class="py-2.5 px-3 text-center text-xs text-gray-600 font-mono">${escapeHtml(r.last6run)}</td>
+                        <td class="py-2.5 px-3 text-center text-xs text-mono font-bold text-gray-700">${escapeHtml(r.gearInfo)}</td>
+                        <td class="py-2.5 px-3 text-right"><span class="odds-badge ${winClass}">${escapeHtml(r.winOdds || '-')}</span></td>
+                        <td class="py-2.5 px-3 text-right"><span class="odds-badge ${plaClass}">${escapeHtml(r.plaOdds || '-')}</span></td>
                     `;
                 }
                 tbody.appendChild(tr);
