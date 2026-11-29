@@ -279,10 +279,10 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- C. 平台心水頁：心水 Table + 每賽心水/唔信成績 -->
+        <!-- C. 平台心水頁：心水 Table + 每場明細與賽果（結構同筆記頁） -->
         <!-- ========================================== -->
         <section id="platformSection" class="hidden space-y-2.5">
-            <!-- 1. 頂部列：賽日切換 + 重刷平台心水 + 標題 -->
+            <!-- 1. 頂部列：賽日切換 + 更新心水 + 標題 -->
             <div class="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -316,9 +316,9 @@
                 </table>
             </div>
 
-            <!-- 3. 各場卡片控制列 -->
-            <div class="flex items-center justify-between px-1 pt-0.5">
-                <span class="text-xs font-bold text-slate-600">各賽心水與不信任馬成績</span>
+            <!-- 3. 各場卡片控制列（同筆記頁） -->
+            <div id="platformCardsControlBar" class="flex items-center justify-between px-1 pt-0.5">
+                <span class="text-xs font-bold text-slate-600">各場明細與賽果</span>
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="toggleAllPlatformCards(true)" class="px-2 py-1 rounded text-xs font-bold bg-white border border-gray-200 text-slate-800 hover:bg-slate-100 transition inline-flex items-center gap-1 shadow-2xs">
                         <span>▼</span><span>全部展開</span>
@@ -329,7 +329,7 @@
                 </div>
             </div>
 
-            <!-- 4. 各場心水 & 不信任馬成績 -->
+            <!-- 4. 各場詳細心水與賽果對照（結構完全同筆記頁） -->
             <div id="allRacesPlatformOverviewContainer" class="space-y-2.5"></div>
         </section>
 
@@ -396,6 +396,8 @@
 
         // 平台心水狀態
         let platformPicksData = { title: '平台心水', updatedAt: null, meetings: {} };
+        let platformPicksLoaded = false;
+        let platformPicksError = false;
         let expandedPlatformRaceNos = {}; // { [raceNo]: boolean }
 
         // 💡 手機左右掃切換場次變數
@@ -870,12 +872,20 @@
                         updatedAt: data.updatedAt || null,
                         meetings: data.meetings || {}
                     };
+                    platformPicksLoaded = true;
+                    platformPicksError = false;
                     renderPlatformMeetingBadges();
+                    if (pageMode === 'platform') renderPlatformOverview();
+                } else {
+                    platformPicksLoaded = true;
+                    platformPicksError = true;
                     if (pageMode === 'platform') renderPlatformOverview();
                 }
             } catch (err) {
                 console.warn('獲取平台心水失敗:', err);
-                if (showToast && pageMode === 'platform') {
+                platformPicksLoaded = true;
+                platformPicksError = true;
+                if (pageMode === 'platform') {
                     renderPlatformOverview();
                 }
             }
@@ -885,6 +895,20 @@
             const mKey = `${currentMeetingDate}_${currentVenueCode}`;
             const mObj = platformPicksData?.meetings?.[mKey];
             return (mObj && mObj.races && typeof mObj.races === 'object') ? mObj.races : {};
+        }
+
+        // 檢查某場次物件是否真係有填過任何心水／唔信馬／備註
+        function hasAnyPickContent(pickObj) {
+            if (!pickObj || typeof pickObj !== 'object') return false;
+            return Boolean(
+                String(pickObj.rank1 || '').trim() ||
+                String(pickObj.rank2 || '').trim() ||
+                String(pickObj.rank3 || '').trim() ||
+                String(pickObj.rank4 || '').trim() ||
+                String(pickObj.untrust1 || '').trim() ||
+                String(pickObj.untrust2 || '').trim() ||
+                String(pickObj.remark || '').trim()
+            );
         }
 
         function collectPlatformRaceNos() {
@@ -915,7 +939,202 @@
             renderPlatformOverview();
         }
 
-        // 💡 渲染「平台心水」頁：上方心水 Table + 下面每賽心水 & 不信任馬成績
+        // 💡 共用：建構「各場明細與賽果」卡片 HTML（同時用於筆記頁與平台心水頁）
+        function buildRaceDetailCardHtml({ rNo, pickObj, liveRace, snap, isExpanded, toggleFnName, showNoPickBadge = false }) {
+            const horseLookup = buildHorseLookup(snap, liveRace);
+
+            const r1Val = String(pickObj.rank1 || '').trim();
+            const r2Val = String(pickObj.rank2 || '').trim();
+            const r3Val = String(pickObj.rank3 || '').trim();
+            const r4Val = String(pickObj.rank4 || '').trim();
+            const untrusts = [String(pickObj.untrust1 || '').trim(), String(pickObj.untrust2 || '').trim()].filter(Boolean);
+            const hasPick = hasAnyPickContent(pickObj);
+
+            const placedList = getEffectivePlacedList(liveRace, snap);
+
+            const picks = [
+                { headerLabel: '第 1 名', colorClass: 'text-amber-700', val: r1Val, expectedPos: 1 },
+                { headerLabel: '第 2 名', colorClass: 'text-slate-700', val: r2Val, expectedPos: 2 },
+                { headerLabel: '第 3 名', colorClass: 'text-orange-700', val: r3Val, expectedPos: 3 },
+                { headerLabel: '第 4 名', colorClass: 'text-blue-800', val: r4Val, expectedPos: 4 }
+            ];
+
+            const picksHeaderHtml = picks.map(p =>
+                `<div class="text-[11px] font-bold ${p.colorClass} px-1">${p.headerLabel}</div>`
+            ).join('');
+
+            const picksDesktopGridHtml = picks.map(p => {
+                if (!p.val) {
+                    return `<div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 text-gray-400"><span>未揀</span></div>`;
+                }
+                const h = horseLookup[p.val] || horseLookup[normalizeNo(p.val)];
+                const actualPos = h ? h.pos : null;
+                let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
+                if (actualPos !== null) {
+                    if (actualPos === p.expectedPos) {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]">中第${actualPos}名</span>`;
+                    } else if (actualPos >= 1 && actualPos <= 4) {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[11px]">入圍第${actualPos}名</span>`;
+                    } else {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
+                    }
+                }
+                const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
+                return `
+                    <div class="flex items-center justify-between gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
+                        <div class="truncate">
+                            <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
+                        </div>
+                        <div class="flex-shrink-0">${badge}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const picksMobileListHtml = picks.map(p => {
+                if (!p.val) {
+                    return `
+                        <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 text-gray-400">
+                            <span><strong class="${p.colorClass}">${p.headerLabel}：</strong>未揀</span>
+                        </div>
+                    `;
+                }
+                const h = horseLookup[p.val] || horseLookup[normalizeNo(p.val)];
+                const actualPos = h ? h.pos : null;
+                let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
+                if (actualPos !== null) {
+                    if (actualPos === p.expectedPos) {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]">中第${actualPos}名</span>`;
+                    } else if (actualPos >= 1 && actualPos <= 4) {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[11px]">入圍第${actualPos}名</span>`;
+                    } else {
+                        badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
+                    }
+                }
+                const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
+                return `
+                    <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
+                        <div class="truncate">
+                            <strong class="${p.colorClass}">${p.headerLabel}：</strong>
+                            <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
+                        </div>
+                        <div class="flex-shrink-0">${badge}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const untrustItemsHtml = untrusts.length > 0
+                ? untrusts.map((uVal, idx) => {
+                    const h = horseLookup[uVal] || horseLookup[normalizeNo(uVal)];
+                    const actualPos = h ? h.pos : null;
+                    let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
+                    if (actualPos !== null) {
+                        badge = (actualPos >= 1 && actualPos <= 4)
+                            ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[11px]">跑第${actualPos}名</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">唔信中(第${actualPos}名)</span>`;
+                    }
+                    return `
+                        <div class="flex items-center justify-between gap-2 text-xs bg-red-50/40 px-2.5 py-1.5 rounded border border-red-200">
+                            <div class="truncate">
+                                <strong class="text-red-800">不可信任 ${idx + 1}：</strong>
+                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(uVal, h))}</span>
+                            </div>
+                            <div class="flex-shrink-0">${badge}</div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="text-xs text-gray-400 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">未有填寫唔信馬</div>`;
+
+            const remarkHtml = (pickObj.remark && String(pickObj.remark).trim())
+                ? `<div class="text-xs bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200 text-amber-950"><strong>備註：</strong>${escapeHtml(String(pickObj.remark).trim())}</div>`
+                : '';
+
+            const placedRowsHtml = placedList.length > 0
+                ? placedList.map(item => {
+                    const isPickedRank = picks.some(p => p.val && (p.val === item.noKey || (normalizeNo(p.val) && normalizeNo(p.val) === normalizeNo(item.noKey))));
+                    const isUntrust = untrusts.some(u => u === item.noKey || (normalizeNo(u) && normalizeNo(u) === normalizeNo(item.noKey)));
+                    const markBadges = [
+                        isPickedRank ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px]">心水</span>' : '',
+                        isUntrust ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px]">唔信</span>' : ''
+                    ].filter(Boolean).join(' ');
+
+                    const noColLabel = item.isReserve ? '後備' : escapeHtml(item.horseNo);
+
+                    return `
+                        <tr class="${isPickedRank ? 'bg-emerald-50/50' : ''}">
+                            <td class="py-1 px-2 text-center font-extrabold text-blue-950">${escapeHtml(item.posText || item.pos || '-')}</td>
+                            <td class="py-1 px-2 text-center font-bold">${noColLabel}</td>
+                            <td class="py-1 px-2 font-semibold text-gray-900">${escapeHtml(item.horseName)}</td>
+                            <td class="py-1 px-2 text-center text-gray-700">${escapeHtml(item.draw)}</td>
+                            <td class="py-1 px-2 text-gray-800">${escapeHtml(item.jockey)}</td>
+                            <td class="py-1 px-2 text-gray-700">${escapeHtml(item.trainer)}</td>
+                            <td class="py-1 px-2 text-right font-mono">${escapeHtml(item.winOdds)}</td>
+                            <td class="py-1 px-2">${markBadges || '<span class="text-gray-300">-</span>'}</td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="8" class="py-2.5 px-2 text-center text-gray-400">尚未有本場名次賽果</td></tr>`;
+
+            const statusChip = placedList.length > 0
+                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">有賽果</span>`
+                : '';
+
+            const noPickChip = (showNoPickBadge && !hasPick)
+                ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[11px]">暫未有心水</span>`
+                : '';
+
+            return `
+                <div onclick="${toggleFnName}(${rNo})" class="px-3 py-2 bg-slate-50 border-b border-gray-200 flex items-center justify-between gap-2 cursor-pointer select-none">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-sm text-blue-950">第 ${rNo} 場</span>
+                        ${statusChip}
+                        ${noPickChip}
+                    </div>
+                    <span class="text-xs font-bold text-slate-600">${isExpanded ? '▲ 收合' : '▼ 展開'}</span>
+                </div>
+                <div class="${isExpanded ? 'p-3 space-y-3' : 'hidden'}">
+                    ${(showNoPickBadge && !hasPick)
+                        ? `<div class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 text-center">本場暫未有平台心水</div>`
+                        : `
+                        <div class="space-y-1">
+                            <div class="text-xs font-bold text-slate-700">揀選心水</div>
+                            <div class="block md:hidden space-y-1.5 pt-0.5">${picksMobileListHtml}</div>
+                            <div class="hidden md:grid md:grid-cols-4 gap-2 pt-0.5">${picksHeaderHtml}</div>
+                            <div class="hidden md:grid md:grid-cols-4 gap-2">${picksDesktopGridHtml}</div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="text-xs font-bold text-red-700">不可信任馬匹 &amp; 備註</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${untrustItemsHtml}</div>
+                            ${remarkHtml}
+                        </div>
+                        `
+                    }
+
+                    <div>
+                        <div class="text-xs font-bold text-slate-700 mb-1">賽果名次馬匹</div>
+                        <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                                <thead>
+                                    <tr class="bg-gray-100 text-gray-700 border-b border-gray-200">
+                                        <th class="py-1 px-2 text-center">名次</th>
+                                        <th class="py-1 px-2 text-center">馬號</th>
+                                        <th class="py-1 px-2">馬名</th>
+                                        <th class="py-1 px-2 text-center">檔位</th>
+                                        <th class="py-1 px-2">騎師</th>
+                                        <th class="py-1 px-2">練馬師</th>
+                                        <th class="py-1 px-2 text-right">獨贏</th>
+                                        <th class="py-1 px-2">對照</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 bg-white">${placedRowsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 💡 渲染「平台心水」頁：若搵唔到平台心水，清晰顯示「暫未有心水」
         function renderPlatformOverview() {
             renderPlatformMeetingBadges();
 
@@ -931,18 +1150,40 @@
 
             const summaryTbody = document.getElementById('platformSummaryTableBody');
             const container = document.getElementById('allRacesPlatformOverviewContainer');
+            const controlBar = document.getElementById('platformCardsControlBar');
             summaryTbody.innerHTML = '';
             container.innerHTML = '';
 
-            const raceNos = collectPlatformRaceNos();
-            const racesMap = getCurrentMeetingPlatformRaces();
-
-            if (raceNos.length === 0) {
-                summaryTbody.innerHTML = `<tr><td colspan="6" class="py-3 px-2.5 text-center text-gray-400">暫無平台心水或場次資料</td></tr>`;
-                container.innerHTML = `<div class="bg-white border border-gray-200 rounded-lg p-5 text-center text-sm text-gray-500">此賽日暫未設定平台心水。</div>`;
+            if (!platformPicksLoaded) {
+                if (controlBar) controlBar.classList.add('hidden');
+                summaryTbody.innerHTML = `<tr><td colspan="6" class="py-4 px-2.5 text-center text-gray-400">載入平台心水中...</td></tr>`;
+                container.innerHTML = `<div class="bg-white border border-gray-200 rounded-lg p-5 text-center text-xs sm:text-sm text-gray-400">正在讀取平台心水資料...</div>`;
                 return;
             }
 
+            const racesMap = getCurrentMeetingPlatformRaces();
+            const hasAnyMeetingPick = Object.values(racesMap).some(r => hasAnyPickContent(r));
+
+            // 搵唔到該賽日平台心水（或全部場次皆未填寫）
+            if (!hasAnyMeetingPick) {
+                if (controlBar) controlBar.classList.add('hidden');
+                const emptyMsg = platformPicksError
+                    ? '暫時未能取得平台心水，請稍後按「更新心水」重試。'
+                    : `${formatMeetingDateStr(currentMeetingDate)}（${currentVenueCode}）暫未有心水`;
+
+                summaryTbody.innerHTML = `<tr><td colspan="6" class="py-4 px-2.5 text-center text-slate-500 font-bold">${escapeHtml(emptyMsg)}</td></tr>`;
+                container.innerHTML = `
+                    <div class="bg-white border border-gray-200 rounded-lg p-6 text-center space-y-1.5 shadow-sm">
+                        <div class="text-sm font-extrabold text-slate-700">${escapeHtml(emptyMsg)}</div>
+                        <div class="text-xs text-slate-400">平台心水更新後會自動於此頁顯示，亦可按右上角「更新心水」重新檢查。</div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (controlBar) controlBar.classList.remove('hidden');
+
+            const raceNos = collectPlatformRaceNos();
             raceNos.forEach(rNo => {
                 const pickObj = racesMap[String(rNo)] || racesMap[rNo] || {};
                 const liveRace = globalRacesData.find(r => parseInt(r.raceNo, 10) === rNo) || null;
@@ -985,186 +1226,19 @@
                 `;
                 summaryTbody.appendChild(sumTr);
 
-                const picks = [
-                    { headerLabel: '第 1 名', colorClass: 'text-amber-700', val: r1Val, expectedPos: 1 },
-                    { headerLabel: '第 2 名', colorClass: 'text-slate-700', val: r2Val, expectedPos: 2 },
-                    { headerLabel: '第 3 名', colorClass: 'text-orange-700', val: r3Val, expectedPos: 3 },
-                    { headerLabel: '第 4 名', colorClass: 'text-blue-800', val: r4Val, expectedPos: 4 }
-                ];
-
-                // 收集本場所有心水 & 不信任馬鍵值，只顯示呢啲馬匹嘅成績
-                const targetKeys = new Set();
-                [r1Val, r2Val, r3Val, r4Val, ...untrusts].forEach(v => {
-                    if (!v) return;
-                    targetKeys.add(v);
-                    const n = normalizeNo(v);
-                    if (n) targetKeys.add(n);
-                });
-
-                const isTargetHorse = (noKey, horseNo) => {
-                    if (!noKey && !horseNo) return false;
-                    if (noKey && targetKeys.has(noKey)) return true;
-                    const nNo = normalizeNo(noKey || horseNo);
-                    return Boolean(nNo && targetKeys.has(nNo));
-                };
-
-                // 取得心水 & 不信任馬匹成績（按名次排序，未有賽果則按心水/唔信順序）
-                const allCandidates = [];
-                const seenCandidates = new Set();
-
-                // 先從 liveRace 搵
-                if (liveRace && Array.isArray(liveRace.runners)) {
-                    liveRace.runners.forEach((r, idx) => {
-                        const numKey = normalizeNo(r.horseNo);
-                        const k = numKey || (r.horseName ? `RES_${idx}_${String(r.horseName).trim()}` : `RES_${idx}`);
-                        if (!isTargetHorse(k, r.horseNo) || seenCandidates.has(k)) return;
-                        seenCandidates.add(k);
-                        const pNum = parseInt(r.finalPosition, 10);
-                        allCandidates.push({
-                            pos: (!isNaN(pNum) && pNum > 0) ? pNum : 999,
-                            posText: (r.finalPosition && String(r.finalPosition).trim() !== '-' && String(r.finalPosition).trim() !== '')
-                                ? String(r.finalPosition).trim()
-                                : '未跑/待定',
-                            horseNo: String(r.horseNo || '').trim(),
-                            noKey: k,
-                            horseName: String(r.horseName || '').trim(),
-                            isReserve: isReserveHorse(r),
-                            draw: String(r.draw || '-').trim(),
-                            jockey: String(r.jockey || '-').trim(),
-                            trainer: String(r.trainer || '-').trim(),
-                            winOdds: String(r.winOdds || '-').trim()
-                        });
-                    });
-                }
-
-                // 若 liveRace 未齊，補返 snapshot 或 horseLookup 內嘅心水/唔信馬
-                Object.keys(horseLookup).forEach(k => {
-                    const h = horseLookup[k];
-                    const normK = normalizeNo(h.horseNo) || k;
-                    if (!isTargetHorse(normK, h.horseNo) || seenCandidates.has(normK)) return;
-                    seenCandidates.add(normK);
-                    allCandidates.push({
-                        pos: h.pos ?? 999,
-                        posText: (h.posText && h.posText !== '-') ? h.posText : '未跑/待定',
-                        horseNo: String(h.horseNo || '').trim(),
-                        noKey: normK,
-                        horseName: String(h.horseName || '').trim(),
-                        isReserve: Boolean(h.isReserve),
-                        draw: String(h.draw || '-').trim(),
-                        jockey: String(h.jockey || '-').trim(),
-                        trainer: String(h.trainer || '-').trim(),
-                        winOdds: String(h.winOdds || '-').trim()
-                    });
-                });
-
-                // 即使排位表未載入，只要 json 有填心水/唔信馬都顯示出嚟
-                [r1Val, r2Val, r3Val, r4Val, ...untrusts].forEach(v => {
-                    if (!v) return;
-                    const normV = normalizeNo(v) || v;
-                    if (seenCandidates.has(normV)) return;
-                    seenCandidates.add(normV);
-                    allCandidates.push({
-                        pos: 999,
-                        posText: '待賽果',
-                        horseNo: normV,
-                        noKey: normV,
-                        horseName: '',
-                        isReserve: false,
-                        draw: '-',
-                        jockey: '-',
-                        trainer: '-',
-                        winOdds: '-'
-                    });
-                });
-
-                allCandidates.sort((a, b) => {
-                    if (a.pos !== b.pos) return a.pos - b.pos;
-                    return (parseInt(a.horseNo, 10) || 99) - (parseInt(b.horseNo, 10) || 99);
-                });
-
-                const filteredRowsHtml = allCandidates.length > 0
-                    ? allCandidates.map(item => {
-                        const matchedPick = picks.find(p => p.val && (p.val === item.noKey || (normalizeNo(p.val) && normalizeNo(p.val) === normalizeNo(item.noKey))));
-                        const isUntrust = untrusts.some(u => u === item.noKey || (normalizeNo(u) && normalizeNo(u) === normalizeNo(item.noKey)));
-
-                        const roleBadges = [];
-                        if (matchedPick) {
-                            roleBadges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold text-[10px]">心水·${matchedPick.headerLabel}</span>`);
-                        }
-                        if (isUntrust) {
-                            roleBadges.push(`<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px]">不信任</span>`);
-                        }
-
-                        let outcomeBadge = '<span class="text-gray-400 text-[11px]">-</span>';
-                        if (item.pos >= 1 && item.pos <= 900) {
-                            if (matchedPick && item.pos === matchedPick.expectedPos) {
-                                outcomeBadge = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">中${matchedPick.headerLabel}</span>`;
-                            } else if (matchedPick && item.pos >= 1 && item.pos <= 4) {
-                                outcomeBadge = `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[10px]">入圍第${item.pos}名</span>`;
-                            } else if (isUntrust && item.pos >= 1 && item.pos <= 4) {
-                                outcomeBadge = `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[10px]">跑入第${item.pos}名</span>`;
-                            } else if (isUntrust) {
-                                outcomeBadge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">唔信中</span>`;
-                            }
-                        }
-
-                        const noColLabel = item.isReserve ? '後備' : escapeHtml(item.horseNo || '-');
-                        const nameColLabel = item.horseName ? escapeHtml(item.horseName) : escapeHtml(formatHorseLabel(item.noKey, item));
-
-                        return `
-                            <tr class="${matchedPick ? 'bg-emerald-50/40' : (isUntrust ? 'bg-red-50/30' : '')}">
-                                <td class="py-1 px-2 text-center font-extrabold text-blue-950">${escapeHtml(item.posText)}</td>
-                                <td class="py-1 px-2 text-center font-bold">${noColLabel}</td>
-                                <td class="py-1 px-2 font-semibold text-gray-900">${nameColLabel}</td>
-                                <td class="py-1 px-2 text-center text-gray-700">${escapeHtml(item.draw)}</td>
-                                <td class="py-1 px-2 text-gray-800">${escapeHtml(item.jockey)}</td>
-                                <td class="py-1 px-2 text-gray-700">${escapeHtml(item.trainer)}</td>
-                                <td class="py-1 px-2 text-right font-mono">${escapeHtml(item.winOdds)}</td>
-                                <td class="py-1 px-2 space-x-1">${roleBadges.join('')} ${outcomeBadge}</td>
-                            </tr>
-                        `;
-                    }).join('')
-                    : `<tr><td colspan="8" class="py-2.5 px-2 text-center text-gray-400">本場未有設定心水或不信任馬</td></tr>`;
-
-                const remarkHtml = (pickObj.remark && String(pickObj.remark).trim())
-                    ? `<div class="text-xs bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200 text-amber-950"><strong>備註：</strong>${escapeHtml(String(pickObj.remark).trim())}</div>`
-                    : '';
-
+                // 2. 下半部分每場對照卡片（完全採用筆記頁同一套卡片構造）
                 const isExpanded = expandedPlatformRaceNos[rNo] !== false;
                 const card = document.createElement('div');
                 card.className = 'bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden';
-
-                card.innerHTML = `
-                    <div onclick="toggleSinglePlatformCard(${rNo})" class="px-3 py-2 bg-slate-50 border-b border-gray-200 flex items-center justify-between gap-2 cursor-pointer select-none">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-extrabold text-sm text-blue-950">第 ${rNo} 場</span>
-                        </div>
-                        <span class="text-xs font-bold text-slate-600">${isExpanded ? '▲ 收合' : '▼ 展開'}</span>
-                    </div>
-                    <div class="${isExpanded ? 'p-3 space-y-2.5' : 'hidden'}">
-                        ${remarkHtml}
-                        <div>
-                            <div class="text-xs font-bold text-slate-700 mb-1">心水 &amp; 不信任馬成績</div>
-                            <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                                <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                                    <thead>
-                                        <tr class="bg-gray-100 text-gray-700 border-b border-gray-200">
-                                            <th class="py-1 px-2 text-center">名次</th>
-                                            <th class="py-1 px-2 text-center">馬號</th>
-                                            <th class="py-1 px-2">馬名</th>
-                                            <th class="py-1 px-2 text-center">檔位</th>
-                                            <th class="py-1 px-2">騎師</th>
-                                            <th class="py-1 px-2">練馬師</th>
-                                            <th class="py-1 px-2 text-right">獨贏</th>
-                                            <th class="py-1 px-2">類別 / 結果</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100 bg-white">${filteredRowsHtml}</tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                card.innerHTML = buildRaceDetailCardHtml({
+                    rNo,
+                    pickObj,
+                    liveRace,
+                    snap,
+                    isExpanded,
+                    toggleFnName: 'toggleSinglePlatformCard',
+                    showNoPickBadge: true
+                });
                 container.appendChild(card);
             });
         }
@@ -1408,182 +1482,18 @@
                 `;
                 summaryTbody.appendChild(sumTr);
 
-                const placedList = getEffectivePlacedList(liveRace, snap);
-
-                const picks = [
-                    { headerLabel: '第 1 名', colorClass: 'text-amber-700', val: r1Val, expectedPos: 1 },
-                    { headerLabel: '第 2 名', colorClass: 'text-slate-700', val: r2Val, expectedPos: 2 },
-                    { headerLabel: '第 3 名', colorClass: 'text-orange-700', val: r3Val, expectedPos: 3 },
-                    { headerLabel: '第 4 名', colorClass: 'text-blue-800', val: r4Val, expectedPos: 4 }
-                ];
-
                 const isExpanded = expandedRaceNos[rNo] !== false;
                 const card = document.createElement('div');
                 card.className = 'bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden';
-
-                const picksHeaderHtml = picks.map(p =>
-                    `<div class="text-[11px] font-bold ${p.colorClass} px-1">${p.headerLabel}</div>`
-                ).join('');
-
-                const picksDesktopGridHtml = picks.map(p => {
-                    if (!p.val) {
-                        return `<div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 text-gray-400"><span>未揀</span></div>`;
-                    }
-                    const h = horseLookup[p.val] || horseLookup[normalizeNo(p.val)];
-                    const actualPos = h ? h.pos : null;
-                    let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
-                    if (actualPos !== null) {
-                        if (actualPos === p.expectedPos) {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]">中第${actualPos}名</span>`;
-                        } else if (actualPos >= 1 && actualPos <= 4) {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[11px]">入圍第${actualPos}名</span>`;
-                        } else {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
-                        }
-                    }
-                    const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
-                    return `
-                        <div class="flex items-center justify-between gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
-                            <div class="truncate">
-                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
-                            </div>
-                            <div class="flex-shrink-0">${badge}</div>
-                        </div>
-                    `;
-                }).join('');
-
-                const picksMobileListHtml = picks.map(p => {
-                    if (!p.val) {
-                        return `
-                            <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 text-gray-400">
-                                <span><strong class="${p.colorClass}">${p.headerLabel}：</strong>未揀</span>
-                            </div>
-                        `;
-                    }
-                    const h = horseLookup[p.val] || horseLookup[normalizeNo(p.val)];
-                    const actualPos = h ? h.pos : null;
-                    let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
-                    if (actualPos !== null) {
-                        if (actualPos === p.expectedPos) {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px]">中第${actualPos}名</span>`;
-                        } else if (actualPos >= 1 && actualPos <= 4) {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold text-[11px]">入圍第${actualPos}名</span>`;
-                        } else {
-                            badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
-                        }
-                    }
-                    const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
-                    return `
-                        <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
-                            <div class="truncate">
-                                <strong class="${p.colorClass}">${p.headerLabel}：</strong>
-                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
-                            </div>
-                            <div class="flex-shrink-0">${badge}</div>
-                        </div>
-                    `;
-                }).join('');
-
-                const untrustItemsHtml = untrusts.length > 0
-                    ? untrusts.map((uVal, idx) => {
-                        const h = horseLookup[uVal] || horseLookup[normalizeNo(uVal)];
-                        const actualPos = h ? h.pos : null;
-                        let badge = '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold text-[11px]">待賽果</span>';
-                        if (actualPos !== null) {
-                            badge = (actualPos >= 1 && actualPos <= 4)
-                                ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[11px]">跑第${actualPos}名</span>`
-                                : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">唔信中(第${actualPos}名)</span>`;
-                        }
-                        return `
-                            <div class="flex items-center justify-between gap-2 text-xs bg-red-50/40 px-2.5 py-1.5 rounded border border-red-200">
-                                <div class="truncate">
-                                    <strong class="text-red-800">不可信任 ${idx + 1}：</strong>
-                                    <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(uVal, h))}</span>
-                                </div>
-                                <div class="flex-shrink-0">${badge}</div>
-                            </div>
-                        `;
-                    }).join('')
-                    : `<div class="text-xs text-gray-400 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">未有填寫唔信馬</div>`;
-
-                const remarkHtml = (updatedNote.remark && updatedNote.remark.trim())
-                    ? `<div class="text-xs bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200 text-amber-950"><strong>備註：</strong>${escapeHtml(updatedNote.remark.trim())}</div>`
-                    : '';
-
-                const placedRowsHtml = placedList.length > 0
-                    ? placedList.map(item => {
-                        const isPickedRank = picks.some(p => p.val && (p.val === item.noKey || (normalizeNo(p.val) && normalizeNo(p.val) === normalizeNo(item.noKey))));
-                        const isUntrust = untrusts.some(u => u === item.noKey || (normalizeNo(u) && normalizeNo(u) === normalizeNo(item.noKey)));
-                        const markBadges = [
-                            isPickedRank ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px]">心水</span>' : '',
-                            isUntrust ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px]">唔信</span>' : ''
-                        ].filter(Boolean).join(' ');
-
-                        const noColLabel = item.isReserve ? '後備' : escapeHtml(item.horseNo);
-
-                        return `
-                            <tr class="${isPickedRank ? 'bg-emerald-50/50' : ''}">
-                                <td class="py-1 px-2 text-center font-extrabold text-blue-950">${escapeHtml(item.posText || item.pos || '-')}</td>
-                                <td class="py-1 px-2 text-center font-bold">${noColLabel}</td>
-                                <td class="py-1 px-2 font-semibold text-gray-900">${escapeHtml(item.horseName)}</td>
-                                <td class="py-1 px-2 text-center text-gray-700">${escapeHtml(item.draw)}</td>
-                                <td class="py-1 px-2 text-gray-800">${escapeHtml(item.jockey)}</td>
-                                <td class="py-1 px-2 text-gray-700">${escapeHtml(item.trainer)}</td>
-                                <td class="py-1 px-2 text-right font-mono">${escapeHtml(item.winOdds)}</td>
-                                <td class="py-1 px-2">${markBadges || '<span class="text-gray-300">-</span>'}</td>
-                            </tr>
-                        `;
-                    }).join('')
-                    : `<tr><td colspan="8" class="py-2.5 px-2 text-center text-gray-400">尚未有本場名次賽果</td></tr>`;
-
-                const statusChip = placedList.length > 0
-                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">有賽果</span>`
-                    : '';
-
-                card.innerHTML = `
-                    <div onclick="toggleSingleNoteCard(${rNo})" class="px-3 py-2 bg-slate-50 border-b border-gray-200 flex items-center justify-between gap-2 cursor-pointer select-none">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-extrabold text-sm text-blue-950">第 ${rNo} 場</span>
-                            ${statusChip}
-                        </div>
-                        <span class="text-xs font-bold text-slate-600">${isExpanded ? '▲ 收合' : '▼ 展開'}</span>
-                    </div>
-                    <div class="${isExpanded ? 'p-3 space-y-3' : 'hidden'}">
-                        <div class="space-y-1">
-                            <div class="text-xs font-bold text-slate-700">揀選心水</div>
-                            <div class="block md:hidden space-y-1.5 pt-0.5">${picksMobileListHtml}</div>
-                            <div class="hidden md:grid md:grid-cols-4 gap-2 pt-0.5">${picksHeaderHtml}</div>
-                            <div class="hidden md:grid md:grid-cols-4 gap-2">${picksDesktopGridHtml}</div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <div class="text-xs font-bold text-red-700">不可信任馬匹 &amp; 備註</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${untrustItemsHtml}</div>
-                            ${remarkHtml}
-                        </div>
-
-                        <div>
-                            <div class="text-xs font-bold text-slate-700 mb-1">賽果名次馬匹</div>
-                            <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                                <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-                                    <thead>
-                                        <tr class="bg-gray-100 text-gray-700 border-b border-gray-200">
-                                            <th class="py-1 px-2 text-center">名次</th>
-                                            <th class="py-1 px-2 text-center">馬號</th>
-                                            <th class="py-1 px-2">馬名</th>
-                                            <th class="py-1 px-2 text-center">檔位</th>
-                                            <th class="py-1 px-2">騎師</th>
-                                            <th class="py-1 px-2">練馬師</th>
-                                            <th class="py-1 px-2 text-right">獨贏</th>
-                                            <th class="py-1 px-2">對照</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100 bg-white">${placedRowsHtml}</tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                card.innerHTML = buildRaceDetailCardHtml({
+                    rNo,
+                    pickObj: updatedNote,
+                    liveRace,
+                    snap,
+                    isExpanded,
+                    toggleFnName: 'toggleSingleNoteCard',
+                    showNoPickBadge: false
+                });
                 container.appendChild(card);
             });
         }
