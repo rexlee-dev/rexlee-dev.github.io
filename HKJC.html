@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -87,7 +88,7 @@
             </div>
         </div>
 
-        <!-- 💡 賽事切換工具列與醒目狀態標籤（僅在「賠率」頁顯示） -->
+        <!-- 賽事切換工具列與醒目狀態標籤（僅在「賠率」頁顯示） -->
         <div id="topRaceInfoBar" class="bg-white border-t border-gray-200">
             <div class="max-w-7xl mx-auto px-3 py-1.5 flex flex-col gap-1.5">
                 
@@ -100,7 +101,7 @@
                 <!-- 第二行：賽事詳細資訊與狀態 Banner -->
                 <div class="flex flex-col gap-1 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
                     
-                    <!-- 💡 獨立常駐顯示賽事日期與星期 -->
+                    <!-- 獨立常駐顯示賽事日期與星期 -->
                     <div class="flex items-center justify-between pb-1 border-b border-gray-200">
                         <span id="globalMeetingDate" class="text-blue-900 font-extrabold text-sm">--</span>
                         <span id="activeRaceIndicator" class="text-xs font-bold text-slate-600">第 1 場</span>
@@ -175,7 +176,7 @@
                 </table>
             </div>
 
-            <!-- 💡 賠率場次最底：揀選本場心水(1-4名) & 不可信任馬匹(最多2匹) -->
+            <!-- 賠率場次最底：揀選本場心水(1-4名) & 不可信任馬匹(最多2匹) -->
             <section id="bottomPickPanel" class="border border-blue-200 rounded-lg p-3 bg-white shadow-sm space-y-2.5">
                 <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-1.5">
                     <h2 id="bottomPickTitle" class="text-sm font-extrabold text-blue-950 truncate">揀馬筆記</h2>
@@ -184,7 +185,7 @@
                     </button>
                 </div>
 
-                <!-- 1 - 4 名下拉選單：手機版一行一個名次+選單，電腦版 4 欄橫排 -->
+                <!-- 1 - 4 名下拉選單 -->
                 <div class="flex flex-col gap-2 md:grid md:grid-cols-4 md:gap-2">
                     <div class="flex items-center gap-2 md:block">
                         <label for="pickRank1" class="w-16 flex-shrink-0 md:w-auto block text-xs md:text-[11px] font-bold text-amber-700 md:mb-0.5">第一名</label>
@@ -228,7 +229,6 @@
         <!-- B. 筆記總覽頁：賽日切換 + 總括 Table + 每場對照 -->
         <!-- ========================================== -->
         <section id="notesSection" class="hidden space-y-2.5">
-            <!-- 1. 總括 Table 頂部列：參考賠率頁圓圈賽日切換 + 🗑 清空 + 獨立標題行 -->
             <div class="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -244,7 +244,6 @@
                 </div>
             </div>
 
-            <!-- 2. 總括 Table（含第1至4名 + 不信任馬，完整保留馬號與馬名） -->
             <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px] md:text-xs whitespace-nowrap">
                     <thead>
@@ -261,7 +260,6 @@
                 </table>
             </div>
 
-            <!-- 3. 各場卡片控制列 -->
             <div class="flex items-center justify-between px-1 pt-0.5">
                 <span class="text-xs font-bold text-slate-600">各場明細與賽果</span>
                 <div class="flex items-center gap-1.5">
@@ -274,15 +272,13 @@
                 </div>
             </div>
 
-            <!-- 4. 各場詳細筆記與賽果對照 -->
             <div id="allRacesNotesOverviewContainer" class="space-y-2.5"></div>
         </section>
 
         <!-- ========================================== -->
-        <!-- C. 平台心水頁：心水 Table + 每場明細與賽果（結構同筆記頁） -->
+        <!-- C. 平台心水頁：心水 Table + 每場明細與賽果 -->
         <!-- ========================================== -->
         <section id="platformSection" class="hidden space-y-2.5">
-            <!-- 1. 頂部列：賽日切換 + 更新心水 + 標題 -->
             <div class="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -299,8 +295,7 @@
                 </div>
             </div>
 
-            <!-- 2. 平台心水 Table -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
+            <div id="platformSummaryTableWrapper" class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px] md:text-xs whitespace-nowrap">
                     <thead>
                         <tr class="bg-blue-950 text-white">
@@ -316,7 +311,6 @@
                 </table>
             </div>
 
-            <!-- 3. 各場卡片控制列（同筆記頁） -->
             <div id="platformCardsControlBar" class="flex items-center justify-between px-1 pt-0.5">
                 <span class="text-xs font-bold text-slate-600">各場明細與賽果</span>
                 <div class="flex items-center gap-1.5">
@@ -329,20 +323,17 @@
                 </div>
             </div>
 
-            <!-- 4. 各場詳細心水與賽果對照（結構完全同筆記頁） -->
             <div id="allRacesPlatformOverviewContainer" class="space-y-2.5"></div>
         </section>
 
         <!-- 馬匹配備說明區塊（僅在「賠率」頁顯示） -->
         <div id="gearReferenceSection" class="border border-gray-200 rounded-lg p-3 bg-white shadow-sm">
             <h3 class="text-xs font-bold uppercase text-gray-700 mb-1.5">常用馬匹配備代號說明 (Gear Reference)</h3>
-            <div id="gearConfigContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs text-gray-600">
-                <!-- 由 renderDefaultGearConfig 直接渲染 -->
-            </div>
+            <div id="gearConfigContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 text-xs text-gray-600"></div>
         </div>
     </main>
 
-    <!-- 💡 手機版右下角浮動快速切換按鈕（賠率 -> 筆記 -> 平台心水） -->
+    <!-- 手機版右下角浮動快速切換按鈕（賠率 -> 筆記 -> 平台心水） -->
     <button
         id="mobileFloatingSwitchBtn"
         type="button"
@@ -353,7 +344,7 @@
         <span id="mobileFloatingLabel">筆記</span>
     </button>
 
-    <!-- 💡 Popup Dialog：確認清空全部筆記、賽日及賽果 / 完成提示 -->
+    <!-- Popup Dialog：確認清空全部筆記、賽日及賽果 / 完成提示 -->
     <div id="actionPopupDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
         <div class="bg-white border border-gray-200 rounded-xl shadow-xl max-w-xs w-full p-4 space-y-3">
             <h3 id="popupTitle" class="text-sm font-extrabold text-blue-950">確認操作</h3>
@@ -389,18 +380,19 @@
         let selectedRaceIndex = 0;
         let pageMode = 'odds'; // 'odds' | 'notes' | 'platform'
         let globalRacesData = [];
+        let racesByMeetingCache = {}; // 按 `${date}_${venue}` 保存各賽日排位/賽果資料
         let autoRefreshTimer = null;
         let openedRacesCache = {};
         let allRaceNotes = loadAllNotes();
-        let expandedRaceNos = {}; // { [raceNo]: boolean }
+        let expandedRaceNos = {};
 
         // 平台心水狀態
         let platformPicksData = { title: '平台心水', updatedAt: null, meetings: {} };
         let platformPicksLoaded = false;
         let platformPicksError = false;
-        let expandedPlatformRaceNos = {}; // { [raceNo]: boolean }
+        let expandedPlatformRaceNos = {};
 
-        // 💡 手機左右掃切換場次變數
+        // 手機左右掃切換場次變數
         let touchStartX = 0;
         let touchStartY = 0;
         let touchStartTarget = null;
@@ -420,73 +412,209 @@
             return String(val || '').replace(/^0+/, '').trim();
         }
 
+        function normalizeRaceNo(val) {
+            return String(val ?? '').trim().replace(/^R/i, '').replace(/^0+/, '');
+        }
+
+        function normalizeDateStr(val) {
+            return String(val || '').trim();
+        }
+
+        function normalizeVenueStr(val) {
+            return String(val || '').trim().toUpperCase();
+        }
+
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
         }
 
+        function getVenueChineseName(venue) {
+            const v = normalizeVenueStr(venue);
+            if (v === 'ST') return '沙田';
+            if (v === 'HV') return '跑馬地';
+            return v || '';
+        }
+
         function getVenueLabel(venue) {
-            if (venue === 'ST') return '沙田 (ST)';
-            if (venue === 'HV') return '跑馬地 (HV)';
-            return venue || '';
+            const v = normalizeVenueStr(venue);
+            if (v === 'ST') return '沙田 (ST)';
+            if (v === 'HV') return '跑馬地 (HV)';
+            return v || '';
         }
 
         function getMeetingBadgeText(venue) {
-            if (venue === 'ST') return '田';
-            if (venue === 'HV') return '谷';
-            return venue || '';
+            const v = normalizeVenueStr(venue);
+            if (v === 'ST') return '田';
+            if (v === 'HV') return '谷';
+            return v || '';
         }
 
-        // 💡 合併 meetingsList、localStorage 筆記賽日與平台心水賽日
+        function getMeetingKey(dateStr = currentMeetingDate, venueCode = currentVenueCode) {
+            return `${normalizeDateStr(dateStr)}_${normalizeVenueStr(venueCode)}`;
+        }
+
+        // 嚴格核對兩個「日期 + 場地」是否完全相同
+        function isExactMeetingMatch(itemDate, itemVenue, targetDate, targetVenue) {
+            const d1 = normalizeDateStr(itemDate);
+            const v1 = normalizeVenueStr(itemVenue);
+            const d2 = normalizeDateStr(targetDate);
+            const v2 = normalizeVenueStr(targetVenue);
+            if (!d1 || !v1 || !d2 || !v2) return false;
+            return d1 === d2 && v1 === v2;
+        }
+
+        // 嚴格核對場次編號是否相同
+        function isExactRaceMatch(itemRaceNo, expectedRaceNo) {
+            const exp = normalizeRaceNo(expectedRaceNo);
+            if (!exp) return true;
+            const act = normalizeRaceNo(itemRaceNo);
+            return act !== '' && act === exp;
+        }
+
+        // 驗證 /api/odds 返回嘅 races 是否真正屬於 reqDate + reqVenue
+        function isValidMeetingRacesPayload(reqDate, reqVenue, races) {
+            const d = normalizeDateStr(reqDate);
+            const v = normalizeVenueStr(reqVenue);
+            if (!d || !v || !Array.isArray(races) || races.length === 0) return false;
+
+            if (Array.isArray(meetingsList) && meetingsList.length > 0) {
+                const inActiveMeetings = meetingsList.some(m => isExactMeetingMatch(m.date, m.venue, d, v));
+                if (!inActiveMeetings) return false;
+            }
+
+            const hkToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+            if (d < hkToday) {
+                const hasAnyResult = races.some(r =>
+                    String(r.status || '').toUpperCase() === 'RESULT' ||
+                    (Array.isArray(r.runners) && r.runners.some(ru => {
+                        const p = parseInt(ru.finalPosition, 10);
+                        return !isNaN(p) && p > 0;
+                    }))
+                );
+                if (!hasAnyResult) return false;
+            }
+
+            return true;
+        }
+
+        // 只返回指定日期與場地 code 完全吻合的 races 陣列
+        function getMeetingRacesData(dateStr = currentMeetingDate, venueCode = currentVenueCode) {
+            const d = normalizeDateStr(dateStr);
+            const v = normalizeVenueStr(venueCode);
+            if (!d || !v) return [];
+
+            const cached = racesByMeetingCache[getMeetingKey(d, v)];
+            if (!cached || !isExactMeetingMatch(cached.meetingDate, cached.venue, d, v)) {
+                return [];
+            }
+            return Array.isArray(cached.races)
+                ? cached.races.filter(r => isExactMeetingMatch(r.meetingDate, r.venue, d, v))
+                : [];
+        }
+
+        function setMeetingRacesData(dateStr, venueCode, races) {
+            const d = normalizeDateStr(dateStr);
+            const v = normalizeVenueStr(venueCode);
+            if (!d || !v) return;
+
+            const tagged = (Array.isArray(races) ? races : [])
+                .filter(r => {
+                    const rDate = normalizeDateStr(r.meetingDate || d);
+                    const rVenue = normalizeVenueStr(r.venue || v);
+                    return isExactMeetingMatch(rDate, rVenue, d, v);
+                })
+                .map(r => ({
+                    ...r,
+                    meetingDate: d,
+                    venue: v,
+                    raceNo: normalizeRaceNo(r.raceNo) || String(r.raceNo)
+                }));
+
+            racesByMeetingCache[getMeetingKey(d, v)] = {
+                meetingDate: d,
+                venue: v,
+                races: tagged
+            };
+
+            if (isExactMeetingMatch(d, v, currentMeetingDate, currentVenueCode)) {
+                globalRacesData = tagged;
+            }
+        }
+
+        // 解析賽日物件（支援同層 meetingDate 與 venue，亦相容舊 key 推導）
+        function parseMeetingMeta(mKey, mObj) {
+            const match = String(mKey || '').match(/^(\d{4}-\d{2}-\d{2})_([A-Z0-9]+)$/i);
+            const keyDate = match ? normalizeDateStr(match[1]) : '';
+            const keyVenue = match ? normalizeVenueStr(match[2]) : '';
+            const objDate = normalizeDateStr(mObj?.meetingDate || mObj?.date);
+            const objVenue = normalizeVenueStr(mObj?.venue || mObj?.venueCode);
+
+            if (keyDate && objDate && keyDate !== objDate) return { date: '', venue: '' };
+            if (keyVenue && objVenue && keyVenue !== objVenue) return { date: '', venue: '' };
+
+            return {
+                date: objDate || keyDate,
+                venue: objVenue || keyVenue
+            };
+        }
+
+        // 合併 meetingsList、localStorage 筆記賽日與多賽日 platform-picks.json
         function getCombinedMeetingsList() {
             const map = new Map();
             (meetingsList || []).forEach(m => {
-                if (!m || !m.date || !m.venue) return;
-                const key = `${m.date}|${m.venue}`;
+                const d = normalizeDateStr(m?.date);
+                const v = normalizeVenueStr(m?.venue);
+                if (!d || !v) return;
+                const key = `${d}|${v}`;
                 map.set(key, {
-                    date: m.date,
-                    venue: m.venue,
-                    name: m.name || `${m.date} ${getVenueLabel(m.venue)}`
+                    date: d,
+                    venue: v,
+                    name: m.name || `${d} ${getVenueLabel(v)}`
                 });
             });
 
             Object.keys(allRaceNotes || {}).forEach(noteKey => {
                 const match = noteKey.match(/^(\d{4}-\d{2}-\d{2})_([A-Z0-9]+)_R\d+$/i);
                 if (!match) return;
-                const date = match[1];
-                const venue = match[2].toUpperCase();
-                const key = `${date}|${venue}`;
+                const d = normalizeDateStr(match[1]);
+                const v = normalizeVenueStr(match[2]);
+                const rec = allRaceNotes[noteKey];
+                if (rec && (rec.meetingDate || rec.venue) && !isExactMeetingMatch(rec.meetingDate || d, rec.venue || v, d, v)) {
+                    return;
+                }
+                const key = `${d}|${v}`;
                 if (!map.has(key)) {
                     map.set(key, {
-                        date,
-                        venue,
-                        name: `${date} ${getVenueLabel(venue)}`
+                        date: d,
+                        venue: v,
+                        name: `${d} ${getVenueLabel(v)}`
                     });
                 }
             });
 
-            Object.keys(platformPicksData?.meetings || {}).forEach(mKey => {
-                const match = mKey.match(/^(\d{4}-\d{2}-\d{2})_([A-Z0-9]+)$/i);
-                if (!match) return;
-                const date = match[1];
-                const venue = match[2].toUpperCase();
-                const key = `${date}|${venue}`;
+            Object.entries(platformPicksData?.meetings || {}).forEach(([mKey, mObj]) => {
+                const { date: d, venue: v } = parseMeetingMeta(mKey, mObj);
+                if (!d || !v) return;
+                const key = `${d}|${v}`;
                 if (!map.has(key)) {
                     map.set(key, {
-                        date,
-                        venue,
-                        name: `${date} ${getVenueLabel(venue)}`
+                        date: d,
+                        venue: v,
+                        name: `${d} ${getVenueLabel(v)}`
                     });
                 }
             });
 
-            const currentKey = `${currentMeetingDate}|${currentVenueCode}`;
-            if (currentMeetingDate && currentVenueCode && !map.has(currentKey)) {
+            const curD = normalizeDateStr(currentMeetingDate);
+            const curV = normalizeVenueStr(currentVenueCode);
+            const currentKey = `${curD}|${curV}`;
+            if (curD && curV && !map.has(currentKey)) {
                 map.set(currentKey, {
-                    date: currentMeetingDate,
-                    venue: currentVenueCode,
-                    name: `${currentMeetingDate} ${getVenueLabel(currentVenueCode)}`
+                    date: curD,
+                    venue: curV,
+                    name: `${curD} ${getVenueLabel(curV)}`
                 });
             }
 
@@ -504,20 +632,20 @@
             const combined = getCombinedMeetingsList();
 
             combined.forEach(m => {
-                const isSelected = (m.date === currentMeetingDate && m.venue === currentVenueCode);
+                const isSelected = isExactMeetingMatch(m.date, m.venue, currentMeetingDate, currentVenueCode);
                 const badge = document.createElement('div');
                 badge.className = `circle-badge ${isSelected ? 'circle-badge-active' : 'circle-badge-inactive'}`;
                 badge.textContent = getMeetingBadgeText(m.venue);
-                badge.title = `${m.date} (${m.venue})`;
+                badge.title = `${m.date} ${getVenueChineseName(m.venue)}`;
 
                 badge.onclick = () => {
-                    if (currentMeetingDate !== m.date || currentVenueCode !== m.venue) {
+                    if (!isSelected) {
                         currentMeetingDate = m.date;
                         currentVenueCode = m.venue;
                         selectedRaceIndex = 0;
                         expandedRaceNos = {};
                         expandedPlatformRaceNos = {};
-                        globalRacesData = [];
+                        globalRacesData = getMeetingRacesData(currentMeetingDate, currentVenueCode);
 
                         renderMeetingBadges();
                         renderNotesMeetingBadges();
@@ -542,7 +670,6 @@
             renderMeetingBadgesInto('platformMeetingsContainer');
         }
 
-        // 💡 判斷是否後備馬（兼容 reserve / S1 / 後備 / 無馬號後備馬）
         function isReserveHorse(runner) {
             if (!runner) return false;
             if (runner.isReserve === true || runner.reserve === true) return true;
@@ -555,7 +682,6 @@
             return false;
         }
 
-        // 💡 格式化馬匹顯示標籤：後備馬顯示「後備 - 馬名」；一般馬顯示「馬號 馬名」
         function formatHorseLabel(noOrKey, runnerInfo) {
             const rawNo = runnerInfo?.horseNo ?? noOrKey ?? '';
             const hName = runnerInfo?.horseName ? String(runnerInfo.horseName).trim() : '';
@@ -574,7 +700,6 @@
             return hName ? `${cleanNum} 號 ${hName}` : `${cleanNum} 號`;
         }
 
-        // 💡 共用：格式化「(檔位檔·騎師·練馬師)」補充文字（適用於心水 1-4 名及不可信任馬匹）
         function formatHorseMetaExtra(h) {
             if (!h) return '';
             const parts = [];
@@ -587,10 +712,9 @@
             if (trainerStr && trainerStr !== '-') parts.push(trainerStr);
 
             if (parts.length === 0) return '';
-            return ` <span class="text-[11px] text-gray-500">(${escapeHtml(parts.join('·'))})</span>`;
+            return ` <span class="text-[11px] text-gray-500 break-words">(${escapeHtml(parts.join('·'))})</span>`;
         }
 
-        // 💡 更新手機右下角浮動按鈕（賠率 -> 筆記 -> 平台心水）
         function updateFloatingButtonUI() {
             const btn = document.getElementById('mobileFloatingSwitchBtn');
             const iconEl = document.getElementById('mobileFloatingIcon');
@@ -618,7 +742,6 @@
             else setPageMode('odds');
         }
 
-        // 💡 同一頁模式切換（odds / notes / platform）
         function setPageMode(mode) {
             pageMode = mode;
             const oddsSection = document.getElementById('oddsSection');
@@ -667,10 +790,42 @@
             scrollToTop();
         }
 
+        // 啟動時讀取並清理跨日污染嘅舊快照
         function loadAllNotes() {
             try {
                 const raw = localStorage.getItem(NOTES_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : {};
+                const parsed = raw ? JSON.parse(raw) : {};
+                let dirty = false;
+                const hkToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+
+                Object.entries(parsed).forEach(([key, rec]) => {
+                    const match = key.match(/^(\d{4}-\d{2}-\d{2})_([A-Z0-9]+)_R(\d+)$/i);
+                    if (!match || !rec || typeof rec !== 'object') return;
+                    const kDate = normalizeDateStr(match[1]);
+                    const kVenue = normalizeVenueStr(match[2]);
+                    const kRaceNo = normalizeRaceNo(match[3]);
+
+                    if (rec.resultSnapshot) {
+                        const snap = rec.resultSnapshot;
+                        const sDate = normalizeDateStr(snap.meetingDate);
+                        const sVenue = normalizeVenueStr(snap.venue);
+                        const sRaceNo = normalizeRaceNo(snap.raceNo || kRaceNo);
+
+                        const capturedDate = snap.capturedAt ? String(snap.capturedAt).slice(0, 10) : '';
+                        const isFuturePolluted = capturedDate && kDate && capturedDate > kDate && (!Array.isArray(snap.placedRunners) || snap.placedRunners.length === 0);
+                        const isPastWithoutResult = kDate < hkToday && (!Array.isArray(snap.placedRunners) || snap.placedRunners.length === 0);
+
+                        if (!isExactMeetingMatch(sDate, sVenue, kDate, kVenue) || !isExactRaceMatch(sRaceNo, kRaceNo) || isFuturePolluted || isPastWithoutResult) {
+                            rec.resultSnapshot = null;
+                            dirty = true;
+                        }
+                    }
+                });
+
+                if (dirty) {
+                    localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(parsed));
+                }
+                return parsed;
             } catch (e) {
                 return {};
             }
@@ -685,21 +840,26 @@
         }
 
         function getActiveRaceNo() {
-            if (globalRacesData.length > 0 && globalRacesData[selectedRaceIndex]) {
-                return String(globalRacesData[selectedRaceIndex].raceNo);
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            if (activeRaces.length > 0 && activeRaces[selectedRaceIndex]) {
+                return String(activeRaces[selectedRaceIndex].raceNo);
             }
             return String(selectedRaceIndex + 1);
         }
 
-        function getNoteKey(raceNo = getActiveRaceNo()) {
-            return `${currentMeetingDate}_${currentVenueCode}_R${normalizeNo(raceNo) || raceNo}`;
+        function getNoteKey(raceNo = getActiveRaceNo(), dateStr = currentMeetingDate, venueCode = currentVenueCode) {
+            return `${normalizeDateStr(dateStr)}_${normalizeVenueStr(venueCode)}_R${normalizeRaceNo(raceNo) || raceNo}`;
         }
 
-        function ensureNoteRecord(raceNo = getActiveRaceNo()) {
-            const key = getNoteKey(raceNo);
+        function ensureNoteRecord(raceNo = getActiveRaceNo(), dateStr = currentMeetingDate, venueCode = currentVenueCode) {
+            const d = normalizeDateStr(dateStr);
+            const v = normalizeVenueStr(venueCode);
+            const key = getNoteKey(raceNo, d, v);
             if (!allRaceNotes[key]) {
                 allRaceNotes[key] = {
-                    raceNo: normalizeNo(raceNo) || String(raceNo),
+                    meetingDate: d,
+                    venue: v,
+                    raceNo: normalizeRaceNo(raceNo) || String(raceNo),
                     rank1: '',
                     rank2: '',
                     rank3: '',
@@ -709,6 +869,9 @@
                     remark: '',
                     resultSnapshot: null
                 };
+            } else {
+                allRaceNotes[key].meetingDate = d;
+                allRaceNotes[key].venue = v;
             }
             return allRaceNotes[key];
         }
@@ -721,8 +884,10 @@
         }
 
         function getRunnerHighlightStatus(runner, idx, raceNo) {
-            const note = allRaceNotes[getNoteKey(raceNo)];
-            if (!note) return null;
+            const note = allRaceNotes[getNoteKey(raceNo, currentMeetingDate, currentVenueCode)];
+            if (!note || !isExactMeetingMatch(note.meetingDate || currentMeetingDate, note.venue || currentVenueCode, currentMeetingDate, currentVenueCode)) {
+                return null;
+            }
 
             const runnerKey = getRunnerOptionKey(runner, idx);
             const numKey = normalizeNo(runner?.horseNo);
@@ -780,8 +945,9 @@
         }
 
         function renderBottomPickPanel() {
-            const raceObj = (globalRacesData.length > 0 && globalRacesData[selectedRaceIndex])
-                ? globalRacesData[selectedRaceIndex]
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            const raceObj = (activeRaces.length > 0 && activeRaces[selectedRaceIndex])
+                ? activeRaces[selectedRaceIndex]
                 : null;
             const raceNoDisplay = raceObj ? raceObj.raceNo : (selectedRaceIndex + 1);
 
@@ -793,7 +959,7 @@
 
             populateHorseDropdowns(raceObj);
 
-            const note = allRaceNotes[getNoteKey(raceNoDisplay)] || {};
+            const note = allRaceNotes[getNoteKey(raceNoDisplay, currentMeetingDate, currentVenueCode)] || {};
             document.getElementById('pickRank1').value = note.rank1 || '';
             document.getElementById('pickRank2').value = note.rank2 || '';
             document.getElementById('pickRank3').value = note.rank3 || '';
@@ -804,9 +970,13 @@
         }
 
         function updateNoteField(field, value) {
-            const note = ensureNoteRecord(getActiveRaceNo());
+            const note = ensureNoteRecord(getActiveRaceNo(), currentMeetingDate, currentVenueCode);
             note[field] = value;
-            captureResultSnapshotForRace(globalRacesData[selectedRaceIndex]);
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            const currentRace = activeRaces[selectedRaceIndex];
+            if (currentRace && isExactMeetingMatch(currentRace.meetingDate, currentRace.venue, currentMeetingDate, currentVenueCode)) {
+                captureResultSnapshotForRace(currentRace);
+            }
             saveAllNotes();
             renderRaceViews();
             renderNotesMeetingBadges();
@@ -814,7 +984,7 @@
         }
 
         function clearCurrentRaceNote() {
-            const key = getNoteKey(getActiveRaceNo());
+            const key = getNoteKey(getActiveRaceNo(), currentMeetingDate, currentVenueCode);
             delete allRaceNotes[key];
             saveAllNotes();
             renderRaceViews();
@@ -846,12 +1016,12 @@
 
             let switchedMeeting = false;
             if (meetingsList.length > 0) {
-                const isCurrentInList = meetingsList.some(m => m.date === currentMeetingDate && m.venue === currentVenueCode);
+                const isCurrentInList = meetingsList.some(m => isExactMeetingMatch(m.date, m.venue, currentMeetingDate, currentVenueCode));
                 if (!isCurrentInList) {
                     currentMeetingDate = meetingsList[0].date;
                     currentVenueCode = meetingsList[0].venue;
                     selectedRaceIndex = 0;
-                    globalRacesData = [];
+                    globalRacesData = getMeetingRacesData(currentMeetingDate, currentVenueCode);
                     switchedMeeting = true;
                 }
             }
@@ -874,19 +1044,62 @@
             document.getElementById('popupDoneButtons').classList.remove('hidden');
         }
 
-        // 💡 從後端讀取平台心水 JSON
+        // 淨化後端多賽日 platform-picks，確保每個 meeting key 同 race 嘅日期與場地完全吻合
+        function sanitizePlatformMeetings(rawMeetings) {
+            const cleanMeetings = {};
+            if (!rawMeetings || typeof rawMeetings !== 'object') return cleanMeetings;
+
+            Object.entries(rawMeetings).forEach(([mKey, mObj]) => {
+                if (!mObj || typeof mObj !== 'object') return;
+                const { date: d, venue: v } = parseMeetingMeta(mKey, mObj);
+                if (!d || !v) return;
+
+                const canonicalKey = `${d}_${v}`;
+                const srcRaces = (mObj.races && typeof mObj.races === 'object') ? mObj.races : {};
+                const cleanRaces = {};
+
+                Object.entries(srcRaces).forEach(([rKey, rPick]) => {
+                    if (!rPick || typeof rPick !== 'object') return;
+                    const rDate = normalizeDateStr(rPick.meetingDate || rPick.date || d);
+                    const rVenue = normalizeVenueStr(rPick.venue || rPick.venueCode || v);
+                    if (!isExactMeetingMatch(rDate, rVenue, d, v)) return;
+
+                    cleanRaces[String(rKey)] = {
+                        ...rPick,
+                        meetingDate: d,
+                        venue: v
+                    };
+                });
+
+                cleanMeetings[canonicalKey] = {
+                    ...mObj,
+                    meetingDate: d,
+                    venue: v,
+                    races: cleanRaces
+                };
+            });
+
+            return cleanMeetings;
+        }
+
+        // 從後端讀取平台心水 JSON（支援多賽日）
         async function fetchPlatformPicks(showToast = false) {
+            const reqDate = normalizeDateStr(currentMeetingDate);
+            const reqVenue = normalizeVenueStr(currentVenueCode);
+
             try {
-                const url = `${BACKEND_URL}/api/platform-picks?date=${encodeURIComponent(currentMeetingDate)}&venue=${encodeURIComponent(currentVenueCode)}`;
+                const url = `${BACKEND_URL}/api/platform-picks?date=${encodeURIComponent(reqDate)}&venue=${encodeURIComponent(reqVenue)}`;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
+
+                if (!isExactMeetingMatch(reqDate, reqVenue, currentMeetingDate, currentVenueCode)) return;
 
                 if (data.status === 'success') {
                     platformPicksData = {
                         title: data.title || '平台心水',
                         updatedAt: data.updatedAt || null,
-                        meetings: data.meetings || {}
+                        meetings: sanitizePlatformMeetings(data.meetings)
                     };
                     platformPicksLoaded = true;
                     platformPicksError = false;
@@ -899,6 +1112,7 @@
                 }
             } catch (err) {
                 console.warn('獲取平台心水失敗:', err);
+                if (!isExactMeetingMatch(reqDate, reqVenue, currentMeetingDate, currentVenueCode)) return;
                 platformPicksLoaded = true;
                 platformPicksError = true;
                 if (pageMode === 'platform') {
@@ -907,13 +1121,38 @@
             }
         }
 
-        function getCurrentMeetingPlatformRaces() {
-            const mKey = `${currentMeetingDate}_${currentVenueCode}`;
+        // 取得指定賽日及賽事 code 對應且已通過日期／場地比對的平台心水 races
+        function getCurrentMeetingPlatformRaces(targetDate = currentMeetingDate, targetVenue = currentVenueCode) {
+            const dCode = normalizeDateStr(targetDate);
+            const vCode = normalizeVenueStr(targetVenue);
+            if (!dCode || !vCode) return {};
+
+            const mKey = `${dCode}_${vCode}`;
             const mObj = platformPicksData?.meetings?.[mKey];
-            return (mObj && mObj.races && typeof mObj.races === 'object') ? mObj.races : {};
+            if (!mObj || typeof mObj !== 'object') return {};
+
+            const { date: mDate, venue: mVenue } = parseMeetingMeta(mKey, mObj);
+            if (!isExactMeetingMatch(mDate, mVenue, dCode, vCode)) return {};
+
+            const rawRaces = (mObj.races && typeof mObj.races === 'object') ? mObj.races : {};
+            const validRaces = {};
+
+            Object.entries(rawRaces).forEach(([rKey, rPick]) => {
+                if (!rPick || typeof rPick !== 'object') return;
+                const pDate = normalizeDateStr(rPick.meetingDate || rPick.date || dCode);
+                const pVenue = normalizeVenueStr(rPick.venue || rPick.venueCode || vCode);
+                if (!isExactMeetingMatch(pDate, pVenue, dCode, vCode)) return;
+
+                validRaces[String(rKey)] = {
+                    ...rPick,
+                    meetingDate: dCode,
+                    venue: vCode
+                };
+            });
+
+            return validRaces;
         }
 
-        // 檢查某場次物件是否真係有填過任何心水／唔信馬／備註
         function hasAnyPickContent(pickObj) {
             if (!pickObj || typeof pickObj !== 'object') return false;
             return Boolean(
@@ -927,22 +1166,30 @@
             );
         }
 
-        function collectPlatformRaceNos() {
+        function collectPlatformRaceNos(targetDate = currentMeetingDate, targetVenue = currentVenueCode) {
+            const dCode = normalizeDateStr(targetDate);
+            const vCode = normalizeVenueStr(targetVenue);
             const set = new Set();
-            globalRacesData.forEach(r => {
+
+            const meetingRaces = getMeetingRacesData(dCode, vCode);
+            meetingRaces.forEach(r => {
+                if (!isExactMeetingMatch(r.meetingDate, r.venue, dCode, vCode)) return;
                 const n = parseInt(r.raceNo, 10);
                 if (!isNaN(n)) set.add(n);
             });
-            const racesMap = getCurrentMeetingPlatformRaces();
-            Object.keys(racesMap).forEach(k => {
+
+            const racesMap = getCurrentMeetingPlatformRaces(dCode, vCode);
+            Object.entries(racesMap).forEach(([k, rPick]) => {
+                if (!isExactMeetingMatch(rPick?.meetingDate || dCode, rPick?.venue || vCode, dCode, vCode)) return;
                 const n = parseInt(k, 10);
                 if (!isNaN(n)) set.add(n);
             });
+
             return Array.from(set).sort((a, b) => a - b);
         }
 
         function toggleAllPlatformCards(expand) {
-            const raceNos = collectPlatformRaceNos();
+            const raceNos = collectPlatformRaceNos(currentMeetingDate, currentVenueCode);
             raceNos.forEach(rNo => {
                 expandedPlatformRaceNos[rNo] = expand;
             });
@@ -955,18 +1202,54 @@
             renderPlatformOverview();
         }
 
-        // 💡 共用：建構「各場明細與賽果」卡片 HTML（同時用於筆記頁與平台心水頁）
-        function buildRaceDetailCardHtml({ rNo, pickObj, liveRace, snap, isExpanded, toggleFnName, showNoPickBadge = false }) {
-            const horseLookup = buildHorseLookup(snap, liveRace);
+        function resolvePickDisplayLabel(val, h) {
+            if (!h) return formatHorseLabel(val, null);
+            const merged = {
+                horseNo: h.horseNo || val,
+                horseName: h.horseName,
+                isReserve: h.isReserve
+            };
+            return formatHorseLabel(val, merged);
+        }
 
-            const r1Val = String(pickObj.rank1 || '').trim();
-            const r2Val = String(pickObj.rank2 || '').trim();
-            const r3Val = String(pickObj.rank3 || '').trim();
-            const r4Val = String(pickObj.rank4 || '').trim();
-            const untrusts = [String(pickObj.untrust1 || '').trim(), String(pickObj.untrust2 || '').trim()].filter(Boolean);
-            const hasPick = hasAnyPickContent(pickObj);
+        function buildRaceDetailCardHtml({
+            rNo,
+            pickObj,
+            liveRace,
+            snap,
+            isExpanded,
+            toggleFnName,
+            showNoPickBadge = false,
+            meetingDate = currentMeetingDate,
+            venue = currentVenueCode
+        }) {
+            const targetDate = normalizeDateStr(meetingDate);
+            const targetVenue = normalizeVenueStr(venue);
 
-            const placedList = getEffectivePlacedList(liveRace, snap);
+            const matchedPick = (pickObj && isExactMeetingMatch(pickObj.meetingDate || targetDate, pickObj.venue || targetVenue, targetDate, targetVenue))
+                ? pickObj
+                : {};
+            const matchedLiveRace = (
+                liveRace &&
+                isExactMeetingMatch(liveRace.meetingDate, liveRace.venue, targetDate, targetVenue) &&
+                isExactRaceMatch(liveRace.raceNo, rNo)
+            ) ? liveRace : null;
+            const matchedSnap = (
+                snap &&
+                isExactMeetingMatch(snap.meetingDate, snap.venue, targetDate, targetVenue) &&
+                isExactRaceMatch(snap.raceNo ?? rNo, rNo)
+            ) ? snap : null;
+
+            const horseLookup = buildHorseLookup(matchedSnap, matchedLiveRace, targetDate, targetVenue, rNo);
+
+            const r1Val = String(matchedPick.rank1 || '').trim();
+            const r2Val = String(matchedPick.rank2 || '').trim();
+            const r3Val = String(matchedPick.rank3 || '').trim();
+            const r4Val = String(matchedPick.rank4 || '').trim();
+            const untrusts = [String(matchedPick.untrust1 || '').trim(), String(matchedPick.untrust2 || '').trim()].filter(Boolean);
+            const hasPick = hasAnyPickContent(matchedPick);
+
+            const placedList = getEffectivePlacedList(matchedLiveRace, matchedSnap, targetDate, targetVenue, rNo);
 
             const picks = [
                 { headerLabel: '第 1 名', colorClass: 'text-amber-700', val: r1Val, expectedPos: 1 },
@@ -998,8 +1281,8 @@
                 const metaExtra = formatHorseMetaExtra(h);
                 return `
                     <div class="flex items-center justify-between gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
-                        <div class="truncate">
-                            <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
+                        <div class="min-w-0 flex-1 break-words">
+                            <span class="font-semibold text-gray-900">${escapeHtml(resolvePickDisplayLabel(p.val, h))}</span>${metaExtra}
                         </div>
                         <div class="flex-shrink-0">${badge}</div>
                     </div>
@@ -1029,9 +1312,9 @@
                 const metaExtra = formatHorseMetaExtra(h);
                 return `
                     <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
-                        <div class="truncate">
+                        <div class="min-w-0 flex-1 break-words">
                             <strong class="${p.colorClass}">${p.headerLabel}：</strong>
-                            <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(p.val, h))}</span>${metaExtra}
+                            <span class="font-semibold text-gray-900">${escapeHtml(resolvePickDisplayLabel(p.val, h))}</span>${metaExtra}
                         </div>
                         <div class="flex-shrink-0">${badge}</div>
                     </div>
@@ -1051,9 +1334,9 @@
                     const metaExtra = formatHorseMetaExtra(h);
                     return `
                         <div class="flex items-center justify-between gap-2 text-xs bg-red-50/40 px-2.5 py-1.5 rounded border border-red-200">
-                            <div class="truncate">
+                            <div class="min-w-0 flex-1 break-words">
                                 <strong class="text-red-800">不可信任 ${idx + 1}：</strong>
-                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(uVal, h))}</span>${metaExtra}
+                                <span class="font-semibold text-gray-900">${escapeHtml(resolvePickDisplayLabel(uVal, h))}</span>${metaExtra}
                             </div>
                             <div class="flex-shrink-0">${badge}</div>
                         </div>
@@ -1061,8 +1344,8 @@
                 }).join('')
                 : `<div class="text-xs text-gray-400 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">未有填寫唔信馬</div>`;
 
-            const remarkHtml = (pickObj.remark && String(pickObj.remark).trim())
-                ? `<div class="text-xs bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200 text-amber-950"><strong>備註：</strong>${escapeHtml(String(pickObj.remark).trim())}</div>`
+            const remarkHtml = (matchedPick.remark && String(matchedPick.remark).trim())
+                ? `<div class="text-xs bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200 text-amber-950"><strong>備註：</strong>${escapeHtml(String(matchedPick.remark).trim())}</div>`
                 : '';
 
             const placedRowsHtml = placedList.length > 0
@@ -1151,13 +1434,16 @@
             `;
         }
 
-        // 💡 渲染「平台心水」頁：若搵唔到平台心水，清晰顯示「暫未有心水」
         function renderPlatformOverview() {
             renderPlatformMeetingBadges();
 
+            const targetDate = normalizeDateStr(currentMeetingDate);
+            const targetVenue = normalizeVenueStr(currentVenueCode);
+            const venueZh = getVenueChineseName(targetVenue);
+
             const titleEl = document.getElementById('platformOverviewTitle');
             if (titleEl) {
-                titleEl.textContent = `${formatMeetingDateStr(currentMeetingDate)}（${currentVenueCode}）${platformPicksData.title || '平台心水'}`;
+                titleEl.textContent = `${formatMeetingDateStr(targetDate)}（${venueZh}）${platformPicksData.title || '平台心水'}`;
             }
 
             const updEl = document.getElementById('platformUpdatedLabel');
@@ -1165,6 +1451,7 @@
                 updEl.textContent = platformPicksData.updatedAt ? `更新: ${platformPicksData.updatedAt}` : '';
             }
 
+            const summaryWrapper = document.getElementById('platformSummaryTableWrapper');
             const summaryTbody = document.getElementById('platformSummaryTableBody');
             const container = document.getElementById('allRacesPlatformOverviewContainer');
             const controlBar = document.getElementById('platformCardsControlBar');
@@ -1172,23 +1459,24 @@
             container.innerHTML = '';
 
             if (!platformPicksLoaded) {
+                if (summaryWrapper) summaryWrapper.classList.add('hidden');
                 if (controlBar) controlBar.classList.add('hidden');
-                summaryTbody.innerHTML = `<tr><td colspan="6" class="py-4 px-2.5 text-center text-gray-400">載入平台心水中...</td></tr>`;
                 container.innerHTML = `<div class="bg-white border border-gray-200 rounded-lg p-5 text-center text-xs sm:text-sm text-gray-400">正在讀取平台心水資料...</div>`;
                 return;
             }
 
-            const racesMap = getCurrentMeetingPlatformRaces();
-            const hasAnyMeetingPick = Object.values(racesMap).some(r => hasAnyPickContent(r));
+            const racesMap = getCurrentMeetingPlatformRaces(targetDate, targetVenue);
+            const hasAnyMeetingPick = Object.values(racesMap).some(r =>
+                isExactMeetingMatch(r?.meetingDate || targetDate, r?.venue || targetVenue, targetDate, targetVenue) && hasAnyPickContent(r)
+            );
 
-            // 搵唔到該賽日平台心水（或全部場次皆未填寫）
             if (!hasAnyMeetingPick) {
+                if (summaryWrapper) summaryWrapper.classList.add('hidden');
                 if (controlBar) controlBar.classList.add('hidden');
                 const emptyMsg = platformPicksError
                     ? '暫時未能取得平台心水，請稍後按「更新心水」重試。'
-                    : `${formatMeetingDateStr(currentMeetingDate)}（${currentVenueCode}）暫未有心水`;
+                    : `${formatMeetingDateStr(targetDate)}（${venueZh}）暫未有心水`;
 
-                summaryTbody.innerHTML = `<tr><td colspan="6" class="py-4 px-2.5 text-center text-slate-500 font-bold">${escapeHtml(emptyMsg)}</td></tr>`;
                 container.innerHTML = `
                     <div class="bg-white border border-gray-200 rounded-lg p-6 text-center space-y-1.5 shadow-sm">
                         <div class="text-sm font-extrabold text-slate-700">${escapeHtml(emptyMsg)}</div>
@@ -1198,17 +1486,34 @@
                 return;
             }
 
+            if (summaryWrapper) summaryWrapper.classList.remove('hidden');
             if (controlBar) controlBar.classList.remove('hidden');
 
-            const raceNos = collectPlatformRaceNos();
+            const meetingRaces = getMeetingRacesData(targetDate, targetVenue);
+            const raceNos = collectPlatformRaceNos(targetDate, targetVenue);
+
             raceNos.forEach(rNo => {
-                const pickObj = racesMap[String(rNo)] || racesMap[rNo] || {};
-                const liveRace = globalRacesData.find(r => parseInt(r.raceNo, 10) === rNo) || null;
+                const rawPick = racesMap[String(rNo)] || racesMap[rNo] || {};
+                const pickObj = isExactMeetingMatch(rawPick?.meetingDate || targetDate, rawPick?.venue || targetVenue, targetDate, targetVenue)
+                    ? rawPick
+                    : {};
+
+                const foundRace = meetingRaces.find(r =>
+                    isExactMeetingMatch(r.meetingDate, r.venue, targetDate, targetVenue) &&
+                    isExactRaceMatch(r.raceNo, rNo)
+                ) || null;
+                const liveRace = foundRace || null;
                 if (liveRace) captureResultSnapshotForRace(liveRace);
 
-                const updatedNote = allRaceNotes[getNoteKey(rNo)] || {};
-                const snap = updatedNote.resultSnapshot || null;
-                const horseLookup = buildHorseLookup(snap, liveRace);
+                const updatedNote = allRaceNotes[getNoteKey(rNo, targetDate, targetVenue)] || {};
+                const rawSnap = updatedNote.resultSnapshot || null;
+                const snap = (
+                    rawSnap &&
+                    isExactMeetingMatch(rawSnap.meetingDate, rawSnap.venue, targetDate, targetVenue) &&
+                    isExactRaceMatch(rawSnap.raceNo ?? rNo, rNo)
+                ) ? rawSnap : null;
+
+                const horseLookup = buildHorseLookup(snap, liveRace, targetDate, targetVenue, rNo);
 
                 const r1Val = String(pickObj.rank1 || '').trim();
                 const r2Val = String(pickObj.rank2 || '').trim();
@@ -1219,18 +1524,17 @@
                 const fmtCell = (val) => {
                     if (!val) return '<span class="text-gray-300">-</span>';
                     const info = horseLookup[val] || horseLookup[normalizeNo(val)];
-                    return `<span class="font-bold text-gray-900">${escapeHtml(formatHorseLabel(val, info))}</span>`;
+                    return `<span class="font-bold text-gray-900">${escapeHtml(resolvePickDisplayLabel(val, info))}</span>`;
                 };
 
                 const fmtUntrustCell = () => {
                     if (untrusts.length === 0) return '<span class="text-gray-300">-</span>';
                     return untrusts.map(uVal => {
                         const info = horseLookup[uVal] || horseLookup[normalizeNo(uVal)];
-                        return `<span class="inline-block font-bold text-red-800 bg-red-50 border border-red-200 rounded px-1 py-0.5 mr-1">${escapeHtml(formatHorseLabel(uVal, info))}</span>`;
+                        return `<span class="inline-block font-bold text-red-800 bg-red-50 border border-red-200 rounded px-1 py-0.5 mr-1">${escapeHtml(resolvePickDisplayLabel(uVal, info))}</span>`;
                     }).join('');
                 };
 
-                // 1. 上方心水 Table 行
                 const sumTr = document.createElement('tr');
                 sumTr.className = 'hover:bg-slate-50';
                 sumTr.innerHTML = `
@@ -1243,7 +1547,6 @@
                 `;
                 summaryTbody.appendChild(sumTr);
 
-                // 2. 下半部分每場對照卡片（完全採用筆記頁同一套卡片構造）
                 const isExpanded = expandedPlatformRaceNos[rNo] !== false;
                 const card = document.createElement('div');
                 card.className = 'bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden';
@@ -1254,15 +1557,21 @@
                     snap,
                     isExpanded,
                     toggleFnName: 'toggleSinglePlatformCard',
-                    showNoPickBadge: true
+                    showNoPickBadge: true,
+                    meetingDate: targetDate,
+                    venue: targetVenue
                 });
                 container.appendChild(card);
             });
         }
 
-        // 💡 當賽果出現時，自動記低入名次馬匹完整資料
         function captureResultSnapshotForRace(raceObj) {
             if (!raceObj || !Array.isArray(raceObj.runners) || raceObj.runners.length === 0) return;
+
+            const snapDate = normalizeDateStr(raceObj.meetingDate);
+            const snapVenue = normalizeVenueStr(raceObj.venue);
+            const snapRaceNo = normalizeRaceNo(raceObj.raceNo);
+            if (!snapDate || !snapVenue || !snapRaceNo) return;
 
             const rawStatus = (raceObj.status || '').toUpperCase();
             const placedRunners = raceObj.runners
@@ -1325,10 +1634,15 @@
                 }
             });
 
-            const key = getNoteKey(raceObj.raceNo);
-            const note = ensureNoteRecord(raceObj.raceNo);
-            note.raceNo = normalizeNo(raceObj.raceNo) || String(raceObj.raceNo);
+            const key = getNoteKey(snapRaceNo, snapDate, snapVenue);
+            const note = ensureNoteRecord(snapRaceNo, snapDate, snapVenue);
+            note.meetingDate = snapDate;
+            note.venue = snapVenue;
+            note.raceNo = snapRaceNo;
             note.resultSnapshot = {
+                meetingDate: snapDate,
+                venue: snapVenue,
+                raceNo: snapRaceNo,
                 capturedAt: new Date().toISOString(),
                 status: raceObj.status || 'RESULT',
                 placedRunners,
@@ -1339,7 +1653,7 @@
         }
 
         function toggleAllNoteCards(expand) {
-            const raceNos = collectOverviewRaceNos();
+            const raceNos = collectOverviewRaceNos(currentMeetingDate, currentVenueCode);
             raceNos.forEach(rNo => {
                 expandedRaceNos[rNo] = expand;
             });
@@ -1352,25 +1666,41 @@
             renderNotesOverview();
         }
 
-        function collectOverviewRaceNos() {
+        function collectOverviewRaceNos(targetDate = currentMeetingDate, targetVenue = currentVenueCode) {
+            const dCode = normalizeDateStr(targetDate);
+            const vCode = normalizeVenueStr(targetVenue);
             const set = new Set();
-            globalRacesData.forEach(r => {
+
+            const meetingRaces = getMeetingRacesData(dCode, vCode);
+            meetingRaces.forEach(r => {
+                if (!isExactMeetingMatch(r.meetingDate, r.venue, dCode, vCode)) return;
                 const n = parseInt(r.raceNo, 10);
                 if (!isNaN(n)) set.add(n);
             });
-            const prefix = `${currentMeetingDate}_${currentVenueCode}_R`;
-            Object.keys(allRaceNotes).forEach(k => {
-                if (k.startsWith(prefix)) {
-                    const n = parseInt(k.slice(prefix.length), 10);
-                    if (!isNaN(n)) set.add(n);
-                }
+
+            const prefix = `${dCode}_${vCode}_R`;
+            Object.entries(allRaceNotes).forEach(([k, rec]) => {
+                if (!k.startsWith(prefix)) return;
+                if (!isExactMeetingMatch(rec?.meetingDate || dCode, rec?.venue || vCode, dCode, vCode)) return;
+                const n = parseInt(k.slice(prefix.length), 10);
+                if (!isNaN(n)) set.add(n);
             });
+
             return Array.from(set).sort((a, b) => a - b);
         }
 
-        function getEffectivePlacedList(liveRace, snap) {
+        function getEffectivePlacedList(liveRace, snap, targetDate = currentMeetingDate, targetVenue = currentVenueCode, expectedRaceNo = null) {
+            const dCode = normalizeDateStr(targetDate);
+            const vCode = normalizeVenueStr(targetVenue);
+            const rExpected = normalizeRaceNo(expectedRaceNo);
             let placedList = [];
-            if (liveRace && Array.isArray(liveRace.runners)) {
+
+            if (
+                liveRace &&
+                Array.isArray(liveRace.runners) &&
+                isExactMeetingMatch(liveRace.meetingDate, liveRace.venue, dCode, vCode) &&
+                isExactRaceMatch(liveRace.raceNo, rExpected)
+            ) {
                 placedList = liveRace.runners
                     .map((r, idx) => {
                         const pNum = parseInt(r.finalPosition, 10);
@@ -1398,18 +1728,45 @@
                         return (parseInt(a.horseNo, 10) || 99) - (parseInt(b.horseNo, 10) || 99);
                     });
             }
-            if (placedList.length === 0 && snap && Array.isArray(snap.placedRunners) && snap.placedRunners.length > 0) {
+
+            if (
+                placedList.length === 0 &&
+                snap &&
+                Array.isArray(snap.placedRunners) &&
+                snap.placedRunners.length > 0 &&
+                isExactMeetingMatch(snap.meetingDate, snap.venue, dCode, vCode) &&
+                isExactRaceMatch(snap.raceNo ?? rExpected, rExpected)
+            ) {
                 placedList = snap.placedRunners;
             }
             return placedList;
         }
 
-        function buildHorseLookup(snap, liveRace) {
+        // 嚴格先校對場次日期、場地同場次編號再進行馬匹資料組裝對照
+        function buildHorseLookup(snap, liveRace, targetDate = currentMeetingDate, targetVenue = currentVenueCode, expectedRaceNo = null) {
+            const dCode = normalizeDateStr(targetDate);
+            const vCode = normalizeVenueStr(targetVenue);
+            const rExpected = normalizeRaceNo(expectedRaceNo);
             const horseLookup = {};
-            if (snap && snap.allRunnersMap) {
+
+            if (!dCode || !vCode) return horseLookup;
+
+            const snapRaceNo = snap?.raceNo ?? snap?.raceNumber ?? null;
+            if (
+                snap &&
+                snap.allRunnersMap &&
+                isExactMeetingMatch(snap.meetingDate, snap.venue, dCode, vCode) &&
+                isExactRaceMatch(snapRaceNo, rExpected)
+            ) {
                 Object.assign(horseLookup, snap.allRunnersMap);
             }
-            if (liveRace && Array.isArray(liveRace.runners)) {
+
+            if (
+                liveRace &&
+                Array.isArray(liveRace.runners) &&
+                isExactMeetingMatch(liveRace.meetingDate, liveRace.venue, dCode, vCode) &&
+                isExactRaceMatch(liveRace.raceNo, rExpected)
+            ) {
                 liveRace.runners.forEach((r, idx) => {
                     const numKey = normalizeNo(r.horseNo);
                     const k = numKey || (r.horseName ? `RES_${idx}_${String(r.horseName).trim()}` : `RES_${idx}`);
@@ -1434,16 +1791,20 @@
                     if (numKey) horseLookup[numKey] = entry;
                 });
             }
+
             return horseLookup;
         }
 
-        // 💡 筆記頁：總括 Table + 每場對照
         function renderNotesOverview() {
             renderNotesMeetingBadges();
 
+            const targetDate = normalizeDateStr(currentMeetingDate);
+            const targetVenue = normalizeVenueStr(currentVenueCode);
+            const venueZh = getVenueChineseName(targetVenue);
+
             const titleEl = document.getElementById('notesOverviewTitle');
             if (titleEl) {
-                titleEl.textContent = `${formatMeetingDateStr(currentMeetingDate)}（${currentVenueCode}）筆記與賽果`;
+                titleEl.textContent = `${formatMeetingDateStr(targetDate)}（${venueZh}）筆記與賽果`;
             }
 
             const summaryTbody = document.getElementById('notesSummaryTableBody');
@@ -1451,7 +1812,8 @@
             summaryTbody.innerHTML = '';
             container.innerHTML = '';
 
-            const raceNos = collectOverviewRaceNos();
+            const meetingRaces = getMeetingRacesData(targetDate, targetVenue);
+            const raceNos = collectOverviewRaceNos(targetDate, targetVenue);
             if (raceNos.length === 0) {
                 summaryTbody.innerHTML = `<tr><td colspan="6" class="py-3 px-2.5 text-center text-gray-400">暫無場次資料</td></tr>`;
                 container.innerHTML = `<div class="bg-white border border-gray-200 rounded-lg p-5 text-center text-sm text-gray-500">暫未有場次或揀馬筆記。</div>`;
@@ -1459,13 +1821,30 @@
             }
 
             raceNos.forEach(rNo => {
-                const note = allRaceNotes[getNoteKey(rNo)] || {};
-                const liveRace = globalRacesData.find(r => parseInt(r.raceNo, 10) === rNo) || null;
+                const rawNote = allRaceNotes[getNoteKey(rNo, targetDate, targetVenue)] || {};
+                const note = isExactMeetingMatch(rawNote.meetingDate || targetDate, rawNote.venue || targetVenue, targetDate, targetVenue)
+                    ? rawNote
+                    : {};
+
+                const foundRace = meetingRaces.find(r =>
+                    isExactMeetingMatch(r.meetingDate, r.venue, targetDate, targetVenue) &&
+                    isExactRaceMatch(r.raceNo, rNo)
+                ) || null;
+                const liveRace = foundRace || null;
                 if (liveRace) captureResultSnapshotForRace(liveRace);
 
-                const updatedNote = allRaceNotes[getNoteKey(rNo)] || note;
-                const snap = updatedNote.resultSnapshot || null;
-                const horseLookup = buildHorseLookup(snap, liveRace);
+                const rawUpdatedNote = allRaceNotes[getNoteKey(rNo, targetDate, targetVenue)] || note;
+                const updatedNote = isExactMeetingMatch(rawUpdatedNote.meetingDate || targetDate, rawUpdatedNote.venue || targetVenue, targetDate, targetVenue)
+                    ? rawUpdatedNote
+                    : {};
+                const rawSnap = updatedNote.resultSnapshot || null;
+                const snap = (
+                    rawSnap &&
+                    isExactMeetingMatch(rawSnap.meetingDate, rawSnap.venue, targetDate, targetVenue) &&
+                    isExactRaceMatch(rawSnap.raceNo ?? rNo, rNo)
+                ) ? rawSnap : null;
+
+                const horseLookup = buildHorseLookup(snap, liveRace, targetDate, targetVenue, rNo);
 
                 const r1Val = String(updatedNote.rank1 || '').trim();
                 const r2Val = String(updatedNote.rank2 || '').trim();
@@ -1476,14 +1855,14 @@
                 const fmtCell = (val) => {
                     if (!val) return '<span class="text-gray-300">-</span>';
                     const info = horseLookup[val] || horseLookup[normalizeNo(val)];
-                    return `<span class="font-bold text-gray-900">${escapeHtml(formatHorseLabel(val, info))}</span>`;
+                    return `<span class="font-bold text-gray-900">${escapeHtml(resolvePickDisplayLabel(val, info))}</span>`;
                 };
 
                 const fmtUntrustCell = () => {
                     if (untrusts.length === 0) return '<span class="text-gray-300">-</span>';
                     return untrusts.map(uVal => {
                         const info = horseLookup[uVal] || horseLookup[normalizeNo(uVal)];
-                        return `<span class="inline-block font-bold text-red-800 bg-red-50 border border-red-200 rounded px-1 py-0.5 mr-1">${escapeHtml(formatHorseLabel(uVal, info))}</span>`;
+                        return `<span class="inline-block font-bold text-red-800 bg-red-50 border border-red-200 rounded px-1 py-0.5 mr-1">${escapeHtml(resolvePickDisplayLabel(uVal, info))}</span>`;
                     }).join('');
                 };
 
@@ -1509,15 +1888,18 @@
                     snap,
                     isExpanded,
                     toggleFnName: 'toggleSingleNoteCard',
-                    showNoPickBadge: false
+                    showNoPickBadge: false,
+                    meetingDate: targetDate,
+                    venue: targetVenue
                 });
                 container.appendChild(card);
             });
         }
 
         function switchRaceByIndex(newIndex) {
-            if (globalRacesData.length === 0) return;
-            if (newIndex < 0 || newIndex >= globalRacesData.length) return;
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            if (activeRaces.length === 0) return;
+            if (newIndex < 0 || newIndex >= activeRaces.length) return;
             if (newIndex === selectedRaceIndex) return;
 
             selectedRaceIndex = newIndex;
@@ -1637,10 +2019,10 @@
             try {
                 const res = await fetch(`${BACKEND_URL}/api/meetings`);
                 const data = await res.json();
-                if (data.status === 'success' && data.meetings.length > 0) {
+                if (data.status === 'success' && Array.isArray(data.meetings) && data.meetings.length > 0) {
                     meetingsList = data.meetings;
-                    currentMeetingDate = meetingsList[0].date;
-                    currentVenueCode = meetingsList[0].venue;
+                    currentMeetingDate = normalizeDateStr(meetingsList[0].date);
+                    currentVenueCode = normalizeVenueStr(meetingsList[0].venue);
                 }
             } catch (err) {
                 meetingsList = [
@@ -1659,19 +2041,20 @@
             const container = document.getElementById('meetingsContainer');
             container.innerHTML = '';
             meetingsList.forEach(m => {
-                const isSelected = (m.date === currentMeetingDate && m.venue === currentVenueCode);
+                const isSelected = isExactMeetingMatch(m.date, m.venue, currentMeetingDate, currentVenueCode);
                 const badge = document.createElement('div');
                 badge.className = `circle-badge ${isSelected ? 'circle-badge-active' : 'circle-badge-inactive'}`;
                 badge.textContent = getMeetingBadgeText(m.venue);
-                badge.title = `${m.date} (${m.venue})`;
+                badge.title = `${m.date} ${getVenueChineseName(m.venue)}`;
 
                 badge.onclick = () => {
-                    if (currentMeetingDate !== m.date || currentVenueCode !== m.venue) {
+                    if (!isSelected) {
                         currentMeetingDate = m.date;
                         currentVenueCode = m.venue;
                         selectedRaceIndex = 0;
                         expandedRaceNos = {};
                         expandedPlatformRaceNos = {};
+                        globalRacesData = getMeetingRacesData(currentMeetingDate, currentVenueCode);
                         renderMeetingBadges();
                         renderNotesMeetingBadges();
                         renderPlatformMeetingBadges();
@@ -1687,18 +2070,51 @@
 
         async function fetchFullData() {
             const statusIndicator = document.getElementById('connectionStatus');
-            const oddsUrl = `${BACKEND_URL}/api/odds?date=${currentMeetingDate}&venue=${currentVenueCode}`;
+            const reqDate = normalizeDateStr(currentMeetingDate);
+            const reqVenue = normalizeVenueStr(currentVenueCode);
+            const oddsUrl = `${BACKEND_URL}/api/odds?date=${encodeURIComponent(reqDate)}&venue=${encodeURIComponent(reqVenue)}`;
 
-            document.getElementById('globalMeetingDate').textContent = formatMeetingDateStr(currentMeetingDate);
+            document.getElementById('globalMeetingDate').textContent = formatMeetingDateStr(reqDate);
 
             try {
                 const res = await fetch(oddsUrl);
                 if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
                 const data = await res.json();
 
+                if (!isExactMeetingMatch(reqDate, reqVenue, currentMeetingDate, currentVenueCode)) return;
+
                 if (data.status === 'success') {
-                    globalRacesData = data.races || [];
-                    globalRacesData.forEach(r => captureResultSnapshotForRace(r));
+                    const resDate = normalizeDateStr(data.meetingDate || data.date || data.races?.[0]?.meetingDate || data.races?.[0]?.date);
+                    const resVenue = normalizeVenueStr(data.venue || data.venueCode || data.races?.[0]?.venue || data.races?.[0]?.venueCode);
+
+                    if (!isExactMeetingMatch(resDate, resVenue, reqDate, reqVenue)) {
+                        setMeetingRacesData(reqDate, reqVenue, []);
+                        handleNoData(`排位資料 (${resDate || '未知日期'} ${getVenueChineseName(resVenue) || ''}) 與所選賽日 (${reqDate} ${getVenueChineseName(reqVenue)}) 不符`);
+                        return;
+                    }
+
+                    const taggedRaces = (data.races || [])
+                        .filter(r => {
+                            const rDate = normalizeDateStr(r.meetingDate || r.date || resDate);
+                            const rVenue = normalizeVenueStr(r.venue || r.venueCode || resVenue);
+                            return isExactMeetingMatch(rDate, rVenue, reqDate, reqVenue);
+                        })
+                        .map(r => ({
+                            ...r,
+                            meetingDate: reqDate,
+                            venue: reqVenue,
+                            raceNo: normalizeRaceNo(r.raceNo) || String(r.raceNo)
+                        }));
+
+                    if (!isValidMeetingRacesPayload(reqDate, reqVenue, taggedRaces)) {
+                        setMeetingRacesData(reqDate, reqVenue, []);
+                        handleNoData(`${reqDate} (${getVenueChineseName(reqVenue)}) 排位已過期或無該日資料`);
+                        return;
+                    }
+
+                    setMeetingRacesData(reqDate, reqVenue, taggedRaces);
+                    taggedRaces.forEach(r => captureResultSnapshotForRace(r));
+
                     statusIndicator.className = "inline-block w-2 h-2 rounded-full bg-green-500";
                     renderRaceTabs();
                     renderRaceViews();
@@ -1713,9 +2129,11 @@
                     const now = new Date();
                     document.getElementById('lastUpdateTime').textContent = `最後更新: ${now.toTimeString().split(' ')[0]}`;
                 } else {
+                    setMeetingRacesData(reqDate, reqVenue, []);
                     handleNoData(data.message || '暫無賽事資料');
                 }
             } catch (err) {
+                setMeetingRacesData(reqDate, reqVenue, []);
                 statusIndicator.className = "inline-block w-2 h-2 rounded-full bg-red-500";
                 handleNoData('無法連接後端伺服器');
             }
@@ -1723,19 +2141,24 @@
 
         async function fetchScrapedRaceMeta() {
             const metaContainer = document.getElementById('scrapedRaceMeta');
-            const isLocal = (currentVenueCode === 'ST' || currentVenueCode === 'HV');
+            const reqDate = normalizeDateStr(currentMeetingDate);
+            const reqVenue = normalizeVenueStr(currentVenueCode);
+            const isLocal = (reqVenue === 'ST' || reqVenue === 'HV');
+            const activeRaces = getMeetingRacesData(reqDate, reqVenue);
 
-            if (!isLocal || globalRacesData.length === 0 || !globalRacesData[selectedRaceIndex]) {
+            if (!isLocal || activeRaces.length === 0 || !activeRaces[selectedRaceIndex]) {
                 metaContainer.classList.add('hidden');
                 return;
             }
 
-            const currentRaceNo = globalRacesData[selectedRaceIndex].raceNo;
-            const scrapeUrl = `${BACKEND_URL}/api/scrape-race?date=${currentMeetingDate}&venue=${currentVenueCode}&raceNo=${currentRaceNo}`;
+            const currentRaceNo = activeRaces[selectedRaceIndex].raceNo;
+            const scrapeUrl = `${BACKEND_URL}/api/scrape-race?date=${encodeURIComponent(reqDate)}&venue=${encodeURIComponent(reqVenue)}&raceNo=${encodeURIComponent(currentRaceNo)}`;
 
             try {
                 const res = await fetch(scrapeUrl);
                 const result = await res.json();
+
+                if (!isExactMeetingMatch(reqDate, reqVenue, currentMeetingDate, currentVenueCode)) return;
 
                 if (result.status === 'success' && result.data) {
                     const d = result.data;
@@ -1759,17 +2182,29 @@
         }
 
         async function fetchCurrentRaceOdds() {
-            if (globalRacesData.length === 0 || !globalRacesData[selectedRaceIndex]) return;
+            const reqDate = normalizeDateStr(currentMeetingDate);
+            const reqVenue = normalizeVenueStr(currentVenueCode);
+            const activeRaces = getMeetingRacesData(reqDate, reqVenue);
+            if (activeRaces.length === 0 || !activeRaces[selectedRaceIndex]) return;
 
-            const currentRaceNo = globalRacesData[selectedRaceIndex].raceNo;
-            const poolUrl = `${BACKEND_URL}/api/pool-odds?date=${currentMeetingDate}&venue=${currentVenueCode}&raceNo=${currentRaceNo}`;
+            const currentRaceNo = activeRaces[selectedRaceIndex].raceNo;
+            const poolUrl = `${BACKEND_URL}/api/pool-odds?date=${encodeURIComponent(reqDate)}&venue=${encodeURIComponent(reqVenue)}&raceNo=${encodeURIComponent(currentRaceNo)}`;
 
             try {
                 const res = await fetch(poolUrl);
                 if (!res.ok) return;
 
                 const data = await res.json();
-                const pmPools = data?.data?.raceMeetings?.[0]?.pmPools || [];
+                if (!isExactMeetingMatch(reqDate, reqVenue, currentMeetingDate, currentVenueCode)) return;
+
+                const meetingNode = data?.data?.raceMeetings?.[0];
+                if (!meetingNode) return;
+
+                const poolDate = normalizeDateStr(meetingNode.date || reqDate);
+                const poolVenue = normalizeVenueStr(meetingNode.venueCode || reqVenue);
+                if (!isExactMeetingMatch(poolDate, poolVenue, reqDate, reqVenue)) return;
+
+                const pmPools = meetingNode.pmPools || [];
                 const winMap = {};
                 const plaMap = {};
 
@@ -1786,7 +2221,10 @@
                     }
                 });
 
-                const raceObj = globalRacesData[selectedRaceIndex];
+                const latestRaces = getMeetingRacesData(reqDate, reqVenue);
+                const raceObj = latestRaces[selectedRaceIndex];
+                if (!raceObj || !isExactMeetingMatch(raceObj.meetingDate, raceObj.venue, reqDate, reqVenue) || !isExactRaceMatch(raceObj.raceNo, currentRaceNo)) return;
+
                 const runners = raceObj.runners;
                 let gotValidOdds = false;
                 
@@ -1803,11 +2241,11 @@
                 });
 
                 if (gotValidOdds) {
-                    const cacheKey = `${currentMeetingDate}_${currentVenueCode}_${raceObj.raceNo}`;
+                    const cacheKey = `${reqDate}_${reqVenue}_${raceObj.raceNo}`;
                     openedRacesCache[cacheKey] = true;
                 }
 
-                captureResultSnapshotForRace(raceObj);
+                captureResultSnapshotForRace({ ...raceObj, meetingDate: reqDate, venue: reqVenue });
                 renderRaceViews();
                 if (pageMode === 'notes') renderNotesOverview();
                 if (pageMode === 'platform') renderPlatformOverview();
@@ -1832,7 +2270,7 @@
 
         function handleNoData(msg) {
             document.getElementById('raceTabsContainer').innerHTML = '';
-            document.getElementById('mobileRunnersContainer').innerHTML = `<div class="text-center py-8 text-gray-500 font-medium text-sm">${msg}</div>`;
+            document.getElementById('mobileRunnersContainer').innerHTML = `<div class="text-center py-8 text-gray-500 font-medium text-sm">${escapeHtml(msg)}</div>`;
             document.getElementById('desktopRunnersTableBody').innerHTML = `<tr><td colspan="11" class="text-center py-8 text-gray-500 font-medium">此賽事暫無出賽馬匹記錄</td></tr>`;
             document.getElementById('scrapedRaceMeta').classList.add('hidden');
             
@@ -1847,7 +2285,8 @@
         function renderRaceTabs() {
             const container = document.getElementById('raceTabsContainer');
             container.innerHTML = '';
-            globalRacesData.forEach((race, idx) => {
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            activeRaces.forEach((race, idx) => {
                 const isSelected = (idx === selectedRaceIndex);
                 const wrapper = document.createElement('div');
                 wrapper.className = "flex flex-col items-center cursor-pointer";
@@ -1876,13 +2315,14 @@
 
         function renderRaceStatusBanner() {
             const banner = document.getElementById('currentRaceStatusBanner');
-            if (globalRacesData.length === 0 || !globalRacesData[selectedRaceIndex]) {
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            if (activeRaces.length === 0 || !activeRaces[selectedRaceIndex]) {
                 banner.textContent = '--';
                 banner.className = 'text-xs font-bold px-3 py-1 bg-gray-200 text-gray-700 rounded-md shadow-sm';
                 return;
             }
 
-            const race = globalRacesData[selectedRaceIndex];
+            const race = activeRaces[selectedRaceIndex];
             const rawStatus = race.status ? race.status.toUpperCase() : "SCHEDULED";
             const rawSellStatus = race.sellStatus ? race.sellStatus.toUpperCase() : "";
             
@@ -1966,12 +2406,13 @@
             const container = document.getElementById('mobileRunnersContainer');
             container.innerHTML = '';
 
-            if (globalRacesData.length === 0 || !globalRacesData[selectedRaceIndex]) {
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            if (activeRaces.length === 0 || !activeRaces[selectedRaceIndex]) {
                 container.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm">此賽事暫無出賽馬匹記錄</div>`;
                 return;
             }
 
-            const currentRace = globalRacesData[selectedRaceIndex];
+            const currentRace = activeRaces[selectedRaceIndex];
             currentRace.runners.forEach((r, idx) => {
                 const itemDiv = document.createElement('div');
                 const isScr = (r.status === 'SCR' || r.status === 'SCRATCHED' || r.winOdds === 'SCR' || r.plaOdds === 'SCR');
@@ -2069,12 +2510,13 @@
             const tbody = document.getElementById('desktopRunnersTableBody');
             tbody.innerHTML = '';
 
-            if (globalRacesData.length === 0 || !globalRacesData[selectedRaceIndex]) {
+            const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
+            if (activeRaces.length === 0 || !activeRaces[selectedRaceIndex]) {
                 tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-gray-400">此賽事暫無出賽馬匹記錄</td></tr>`;
                 return;
             }
 
-            const currentRace = globalRacesData[selectedRaceIndex];
+            const currentRace = activeRaces[selectedRaceIndex];
             currentRace.runners.forEach((r, idx) => {
                 const tr = document.createElement('tr');
                 const isScr = (r.status === 'SCR' || r.status === 'SCRATCHED' || r.winOdds === 'SCR' || r.plaOdds === 'SCR');
