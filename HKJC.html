@@ -574,6 +574,22 @@
             return hName ? `${cleanNum} 號 ${hName}` : `${cleanNum} 號`;
         }
 
+        // 💡 共用：格式化「(檔位檔·騎師·練馬師)」補充文字（適用於心水 1-4 名及不可信任馬匹）
+        function formatHorseMetaExtra(h) {
+            if (!h) return '';
+            const parts = [];
+            const drawStr = String(h.draw || '').trim();
+            const jockeyStr = String(h.jockey || '').trim();
+            const trainerStr = String(h.trainer || '').trim();
+
+            if (drawStr && drawStr !== '-') parts.push(`${drawStr}檔`);
+            if (jockeyStr && jockeyStr !== '-') parts.push(jockeyStr);
+            if (trainerStr && trainerStr !== '-') parts.push(trainerStr);
+
+            if (parts.length === 0) return '';
+            return ` <span class="text-[11px] text-gray-500">(${escapeHtml(parts.join('·'))})</span>`;
+        }
+
         // 💡 更新手機右下角浮動按鈕（賠率 -> 筆記 -> 平台心水）
         function updateFloatingButtonUI() {
             const btn = document.getElementById('mobileFloatingSwitchBtn');
@@ -979,7 +995,7 @@
                         badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
                     }
                 }
-                const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
+                const metaExtra = formatHorseMetaExtra(h);
                 return `
                     <div class="flex items-center justify-between gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
                         <div class="truncate">
@@ -1010,7 +1026,7 @@
                         badge = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[11px]">第${actualPos}名</span>`;
                     }
                 }
-                const metaExtra = h ? ` <span class="text-[11px] text-gray-500">(${h.draw}檔·${h.jockey})</span>` : '';
+                const metaExtra = formatHorseMetaExtra(h);
                 return `
                     <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
                         <div class="truncate">
@@ -1032,11 +1048,12 @@
                             ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[11px]">跑第${actualPos}名</span>`
                             : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">唔信中(第${actualPos}名)</span>`;
                     }
+                    const metaExtra = formatHorseMetaExtra(h);
                     return `
                         <div class="flex items-center justify-between gap-2 text-xs bg-red-50/40 px-2.5 py-1.5 rounded border border-red-200">
                             <div class="truncate">
                                 <strong class="text-red-800">不可信任 ${idx + 1}：</strong>
-                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(uVal, h))}</span>
+                                <span class="font-semibold text-gray-900">${escapeHtml(formatHorseLabel(uVal, h))}</span>${metaExtra}
                             </div>
                             <div class="flex-shrink-0">${badge}</div>
                         </div>
