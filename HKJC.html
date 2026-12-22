@@ -242,8 +242,8 @@
             </section>
         </div>
 
-        <!-- ========================================== -->
-        <!-- B. 騎練頁：賽日切換 + 騎師/練馬師全日賽次 Table + 下部分賽季統計 Table -->
+                <!-- ========================================== -->
+        <!-- B. 騎練頁：賽日切換 + 上部分(騎師/練馬師/騎練組合) + 下部分(獨立騎師/練馬師賽季統計) -->
         <!-- ========================================== -->
         <section id="jtSection" class="hidden space-y-3">
             <div class="bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm space-y-1.5">
@@ -255,19 +255,22 @@
                 </div>
                 <div class="pt-1.5 border-t border-gray-100 flex items-center justify-between gap-2 flex-wrap">
                     <h2 id="jtOverviewTitle" class="text-xs sm:text-sm font-extrabold text-blue-950">騎練資料</h2>
-                    <!-- 一鍵切換 騎師 / 練馬師（同時控制全日賽次表及下方統計表） -->
+                    <!-- 上部分獨立切換：騎師 / 練馬師 / 騎練組合 -->
                     <div class="inline-flex rounded-md bg-slate-100 p-0.5 border border-slate-200 flex-shrink-0">
-                        <button id="btnJtRoleJockey" type="button" onclick="setJtRole('jockey')" class="px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition">
+                        <button id="btnJtTopJockey" type="button" onclick="setJtTopTab('jockey')" class="px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition">
                             騎師
                         </button>
-                        <button id="btnJtRoleTrainer" type="button" onclick="setJtRole('trainer')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition">
+                        <button id="btnJtTopTrainer" type="button" onclick="setJtTopTab('trainer')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition">
                             練馬師
+                        </button>
+                        <button id="btnJtTopCombo" type="button" onclick="setJtTopTab('combo')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition">
+                            騎練組合
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- 騎師 / 練馬師全日賽次 Table -->
+            <!-- 上部分：騎師 / 練馬師 / 騎練組合 全日賽次 Table（凍結前3欄） -->
             <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-x-auto">
                 <table id="jtMatrixTable" class="w-full text-left border-collapse text-xs whitespace-nowrap">
                     <thead id="jtMatrixThead"></thead>
@@ -275,14 +278,23 @@
                 </table>
             </div>
 
-            <!-- 騎練頁下部分：騎師 <-> 練馬師 賽季統計 Table (25/26 上季 vs 26/27 今季 + 場地篩選) -->
+            <!-- 下部分：獨立 switcher 控制 騎師 / 練馬師 賽季統計 Table -->
             <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                 <div class="px-3 py-2.5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/70">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h3 id="jtSeasonStatsTitle" class="text-xs sm:text-sm font-extrabold text-blue-950">騎師賽季統計（25/26 上季 · 26/27 今季）</h3>
+                        <h3 id="jtSeasonStatsTitle" class="text-xs sm:text-sm font-extrabold text-blue-950">騎師賽季統計（全場 · 25/26 上季 · 26/27 今季）</h3>
                         <span id="jtSeasonStatsStatus" class="text-[11px] text-slate-500">載入中...</span>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <!-- 下部分獨立 騎師 / 練馬師 Switcher -->
+                        <div class="inline-flex rounded-md bg-slate-200/80 p-0.5 border border-slate-300 flex-shrink-0">
+                            <button id="btnSeasonRoleJockey" type="button" onclick="setSeasonRole('jockey')" class="px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition">
+                                騎師
+                            </button>
+                            <button id="btnSeasonRoleTrainer" type="button" onclick="setSeasonRole('trainer')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition">
+                                練馬師
+                            </button>
+                        </div>
                         <select
                             id="jtTrackFilterSelect"
                             onchange="setSeasonTrack(this.value)"
@@ -497,8 +509,10 @@
         let meetingsSignature = '';
         let selectedRaceIndex = 0;
         let pageMode = 'odds'; // 'odds' | 'jt' | 'notes' | 'platform'
-        let jtRole = 'jockey'; // 'jockey' | 'trainer'
+        let jtTopTab = 'jockey'; // 上部分獨立狀態: 'jockey' | 'trainer' | 'combo'
+        let jtSeasonRole = 'jockey'; // 下部分獨立狀態: 'jockey' | 'trainer'
         let jtSeasonTrack = 'all'; // 'all' | 'st_turf' | 'st_awt' | 'hv_turf'
+        let jtMatrixSort = { key: 'name', dir: 'asc' }; // 'name' | 'remaining' | 'points'
         let globalRacesData = [];
         let racesByMeetingCache = {}; // 按 `${date}_${venue}` 保存各賽日排位/賽果資料
         let autoRefreshTimer = null;
@@ -507,7 +521,6 @@
         let expandedRaceNos = {};
 
         // 騎練賽季統計快取（按 role -> track 儲存）與排序狀態
-        // seasonStatsCache[role][track] = { prev: [], curr: [], loaded: false, error: false }
         let seasonStatsCache = {
             jockey: {},
             trainer: {}
@@ -531,7 +544,7 @@
             renderJtMeetingBadges();
             renderNotesMeetingBadges();
             renderPlatformMeetingBadges();
-            loadMeetingsConfig(); // 開啟網站時查一次 /api/meetings
+            loadMeetingsConfig();
             fetchPlatformPicks(false);
             renderDefaultGearConfig();
             startAutoRefresh(15);
@@ -591,7 +604,6 @@
                 .join('|');
         }
 
-        // 嚴格核對兩個「日期 + 場地」是否完全相同
         function isExactMeetingMatch(itemDate, itemVenue, targetDate, targetVenue) {
             const d1 = normalizeDateStr(itemDate);
             const v1 = normalizeVenueStr(itemVenue);
@@ -601,7 +613,6 @@
             return d1 === d2 && v1 === v2;
         }
 
-        // 嚴格核對場次編號是否相同
         function isExactRaceMatch(itemRaceNo, expectedRaceNo) {
             const exp = normalizeRaceNo(expectedRaceNo);
             if (!exp) return true;
@@ -609,7 +620,6 @@
             return act !== '' && act === exp;
         }
 
-        // 驗證 /api/odds 返回嘅 races 是否真正屬於 reqDate + reqVenue
         function isValidMeetingRacesPayload(reqDate, reqVenue, races) {
             const d = normalizeDateStr(reqDate);
             const v = normalizeVenueStr(reqVenue);
@@ -635,7 +645,6 @@
             return true;
         }
 
-        // 只返回指定日期與場地 code 完全吻合的 races 陣列
         function getMeetingRacesData(dateStr = currentMeetingDate, venueCode = currentVenueCode) {
             const d = normalizeDateStr(dateStr);
             const v = normalizeVenueStr(venueCode);
@@ -679,7 +688,6 @@
             }
         }
 
-        // 解析賽日物件（支援同層 meetingDate 與 venue，亦相容舊 key 推導）
         function parseMeetingMeta(mKey, mObj) {
             const match = String(mKey || '').match(/^(\d{4}-\d{2}-\d{2})_([A-Z0-9]+)$/i);
             const keyDate = match ? normalizeDateStr(match[1]) : '';
@@ -696,7 +704,6 @@
             };
         }
 
-        // 合併 meetingsList、localStorage 筆記賽日與多賽日 platform-picks.json
         function getCombinedMeetingsList() {
             const map = new Map();
             (meetingsList || []).forEach(m => {
@@ -812,17 +819,33 @@
             renderMeetingBadgesInto('platformMeetingsContainer');
         }
 
-        function setJtRole(role) {
-            jtRole = role === 'trainer' ? 'trainer' : 'jockey';
-            const btnJ = document.getElementById('btnJtRoleJockey');
-            const btnT = document.getElementById('btnJtRoleTrainer');
+        // 上部分獨立切換：騎師 / 練馬師 / 騎練組合（不影響下部分賽季統計）
+        function setJtTopTab(tab) {
+            jtTopTab = ['jockey', 'trainer', 'combo'].includes(tab) ? tab : 'jockey';
+            const btnJ = document.getElementById('btnJtTopJockey');
+            const btnT = document.getElementById('btnJtTopTrainer');
+            const btnC = document.getElementById('btnJtTopCombo');
             const activeCls = 'px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition';
             const inactiveCls = 'px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition';
 
-            if (btnJ) btnJ.className = jtRole === 'jockey' ? activeCls : inactiveCls;
-            if (btnT) btnT.className = jtRole === 'trainer' ? activeCls : inactiveCls;
+            if (btnJ) btnJ.className = jtTopTab === 'jockey' ? activeCls : inactiveCls;
+            if (btnT) btnT.className = jtTopTab === 'trainer' ? activeCls : inactiveCls;
+            if (btnC) btnC.className = jtTopTab === 'combo' ? activeCls : inactiveCls;
 
             renderJtOverview();
+        }
+		
+		// 下部分獨立切換：騎師 / 練馬師 賽季統計（不影響上部分出賽與名次）
+        function setSeasonRole(role) {
+            jtSeasonRole = role === 'trainer' ? 'trainer' : 'jockey';
+            const btnJ = document.getElementById('btnSeasonRoleJockey');
+            const btnT = document.getElementById('btnSeasonRoleTrainer');
+            const activeCls = 'px-2.5 py-1 rounded text-xs font-bold bg-blue-950 text-white transition';
+            const inactiveCls = 'px-2.5 py-1 rounded text-xs font-bold text-slate-700 hover:text-blue-950 transition';
+
+            if (btnJ) btnJ.className = jtSeasonRole === 'jockey' ? activeCls : inactiveCls;
+            if (btnT) btnT.className = jtSeasonRole === 'trainer' ? activeCls : inactiveCls;
+
             loadSeasonStats(false);
         }
 
@@ -833,6 +856,17 @@
                 sel.value = jtSeasonTrack;
             }
             loadSeasonStats(false);
+        }
+
+        // 上部分矩陣排序切換
+        function setJtMatrixSort(sortKey) {
+            if (jtMatrixSort.key === sortKey) {
+                jtMatrixSort.dir = jtMatrixSort.dir === 'desc' ? 'asc' : 'desc';
+            } else {
+                jtMatrixSort.key = sortKey;
+                jtMatrixSort.dir = sortKey === 'name' ? 'asc' : 'desc';
+            }
+            renderJtOverview();
         }
 
         // 馬匹剪影圖片
@@ -902,6 +936,14 @@
             `;
         }
 
+        // 香港賽馬會騎師王／練馬師王計分規則：冠軍 12 分、亞軍 6 分、季軍 4 分
+        function getChallengePointsByPos(posNum) {
+            if (posNum === 1) return 12;
+            if (posNum === 2) return 6;
+            if (posNum === 3) return 4;
+            return 0;
+        }
+
         function getJtResultCellHtml(entry) {
             if (!entry) {
                 return `<span class="text-slate-300">-</span>`;
@@ -913,10 +955,10 @@
             const posNum = parseInt(rawStr, 10);
 
             if (!isNaN(posNum) && posNum >= 1 && /^\d+$/.test(rawStr)) {
-                if (posNum === 1) return getMedalBadgeHtml(1, '冠軍（第 1 名・金牌）');
-                if (posNum === 2) return getMedalBadgeHtml(2, '亞軍（第 2 名・銀牌）');
-                if (posNum === 3) return getMedalBadgeHtml(3, '季軍（第 3 名・銅牌）');
-                if (posNum === 4) return getMedalBadgeHtml(4, '殿軍（第 4 名・鐵牌）');
+                if (posNum === 1) return getMedalBadgeHtml(1, '冠軍（第 1 名・12分）');
+                if (posNum === 2) return getMedalBadgeHtml(2, '亞軍（第 2 名・6分）');
+                if (posNum === 3) return getMedalBadgeHtml(3, '季軍（第 3 名・4分）');
+                if (posNum === 4) return getMedalBadgeHtml(4, '殿軍（第 4 名・0分）');
                 return `<span class="font-extrabold text-slate-700 text-xs">${posNum}</span>`;
             }
 
@@ -932,11 +974,16 @@
             const targetDate = normalizeDateStr(currentMeetingDate);
             const targetVenue = normalizeVenueStr(currentVenueCode);
             const venueZh = getVenueChineseName(targetVenue);
-            const roleLabel = jtRole === 'trainer' ? '練馬師' : '騎師';
+
+            const isCombo = jtTopTab === 'combo';
+            const isTrainer = jtTopTab === 'trainer';
+            const entityHeaderLabel = isCombo ? '騎練組合' : (isTrainer ? '練馬師' : '騎師');
+            const titleSuffix = isCombo ? '騎練組合（多於1場）' : `${entityHeaderLabel}全日出賽與名次`;
+            const challengeDesktopLabel = isCombo ? '組合得分' : (isTrainer ? '練馬師王分' : '騎師王分');
 
             const titleEl = document.getElementById('jtOverviewTitle');
             if (titleEl) {
-                titleEl.textContent = `${formatMeetingDateStr(targetDate)}（${venueZh}）${roleLabel}全日出賽與名次`;
+                titleEl.textContent = `${formatMeetingDateStr(targetDate)}（${venueZh}）${titleSuffix}`;
             }
 
             const thead = document.getElementById('jtMatrixThead');
@@ -954,57 +1001,170 @@
             }
 
             const raceCols = meetingRaces.map(r => normalizeRaceNo(r.raceNo) || String(r.raceNo));
-            const personMap = new Map();
+            const entityMap = new Map();
 
             meetingRaces.forEach(race => {
                 const rNo = normalizeRaceNo(race.raceNo) || String(race.raceNo);
+                const raceStatus = String(race.status || '').toUpperCase();
+                const isRaceFinished = (raceStatus === 'RESULT' || raceStatus === 'COMPLETED' || raceStatus === 'OFF');
                 const runners = Array.isArray(race.runners) ? race.runners : [];
 
                 runners.forEach(runner => {
+                    // 排除退出馬與後備馬
                     const isScr = (runner.status === 'SCR' || runner.status === 'SCRATCHED' || runner.winOdds === 'SCR');
-                    if (isScr) return;
+                    if (isScr || isReserveHorse(runner)) return;
 
-                    const rawName = jtRole === 'trainer' ? runner.trainer : runner.jockey;
-                    const name = String(rawName || '').trim();
-                    if (!name || name === '-' || name === '---') return;
+                    const jockeyName = String(runner.jockey || '').trim();
+                    const trainerName = String(runner.trainer || '').trim();
 
-                    if (!personMap.has(name)) {
-                        personMap.set(name, { name, byRace: {} });
+                    let key = '';
+                    let displayName = '';
+                    let subName = '';
+
+                    if (isCombo) {
+                        if (!jockeyName || jockeyName === '-' || jockeyName === '---') return;
+                        if (!trainerName || trainerName === '-' || trainerName === '---') return;
+                        key = `${jockeyName}__${trainerName}`;
+                        displayName = `${jockeyName} × ${trainerName}`;
+                        subName = trainerName;
+                    } else {
+                        const rawName = isTrainer ? trainerName : jockeyName;
+                        if (!rawName || rawName === '-' || rawName === '---') return;
+                        key = rawName;
+                        displayName = rawName;
                     }
-                    const person = personMap.get(name);
-                    const prev = person.byRace[rNo];
-                    const posNum = parseInt(runner.finalPosition, 10);
-                    const prevPosNum = prev ? parseInt(prev.finalPosition, 10) : NaN;
 
-                    if (!prev || (!isNaN(posNum) && posNum > 0 && (isNaN(prevPosNum) || prevPosNum <= 0 || posNum < prevPosNum))) {
-                        person.byRace[rNo] = { finalPosition: runner.finalPosition };
+                    if (!entityMap.has(key)) {
+                        entityMap.set(key, {
+                            key,
+                            name: displayName,
+                            jockeyName,
+                            trainerName,
+                            byRace: {},
+                            raceSet: new Set(),
+                            totalCount: 0,
+                            remainingCount: 0,
+                            challengePoints: 0
+                        });
+                    }
+                    const item = entityMap.get(key);
+                    item.raceSet.add(rNo);
+                    item.totalCount += 1;
+
+                    const rawPos = (runner.finalPosition !== undefined && runner.finalPosition !== null)
+                        ? String(runner.finalPosition).trim()
+                        : '';
+                    const posNum = parseInt(rawPos, 10);
+                    const hasNumericPos = (!isNaN(posNum) && posNum >= 1 && /^\d+$/.test(rawPos));
+                    const hasAnyResultStr = (rawPos !== '' && rawPos !== '0' && rawPos !== '-' && rawPos !== '---');
+
+                    if (hasNumericPos) {
+                        item.challengePoints += getChallengePointsByPos(posNum);
+                    }
+                    if (!hasAnyResultStr && !isRaceFinished) {
+                        item.remainingCount += 1;
+                    }
+
+                    const prev = item.byRace[rNo];
+                    const prevPosNum = prev ? parseInt(prev.finalPosition, 10) : NaN;
+                    if (!prev || (hasNumericPos && (isNaN(prevPosNum) || prevPosNum <= 0 || posNum < prevPosNum))) {
+                        item.byRace[rNo] = { finalPosition: runner.finalPosition };
                     }
                 });
             });
 
-            const rows = Array.from(personMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-HK'));
+            let rows = Array.from(entityMap.values());
+
+            // 騎練組合模式：只保留同一騎師與同一練馬師有多於 1 場（>1場）賽事的組合
+            if (isCombo) {
+                rows = rows.filter(item => item.raceSet.size > 1);
+            }
+
+            // 排序
+            rows.sort((a, b) => {
+                if (jtMatrixSort.key === 'remaining') {
+                    const diff = a.remainingCount - b.remainingCount;
+                    if (diff !== 0) return jtMatrixSort.dir === 'desc' ? -diff : diff;
+                    return b.challengePoints - a.challengePoints || a.name.localeCompare(b.name, 'zh-HK');
+                }
+                if (jtMatrixSort.key === 'points') {
+                    const diff = a.challengePoints - b.challengePoints;
+                    if (diff !== 0) return jtMatrixSort.dir === 'desc' ? -diff : diff;
+                    return b.remainingCount - a.remainingCount || a.name.localeCompare(b.name, 'zh-HK');
+                }
+                const cmp = a.name.localeCompare(b.name, 'zh-HK');
+                return jtMatrixSort.dir === 'asc' ? cmp : -cmp;
+            });
+
+            const sortArrow = (key) => {
+                if (jtMatrixSort.key !== key) return '';
+                return jtMatrixSort.dir === 'desc' ? ' ↓' : ' ↑';
+            };
+
+            // 凍結欄位寬度與 left 偏移（組合名稱較長，稍微加寬第一欄）
+            const col1Cls = isCombo
+                ? 'w-[96px] min-w-[96px] max-w-[96px] md:w-[138px] md:min-w-[138px] md:max-w-[138px] left-0'
+                : 'w-[72px] min-w-[72px] max-w-[72px] md:w-[96px] md:min-w-[96px] md:max-w-[96px] left-0';
+            const col2Cls = isCombo
+                ? 'w-[42px] min-w-[42px] max-w-[42px] md:w-[74px] md:min-w-[74px] md:max-w-[74px] left-[96px] md:left-[138px]'
+                : 'w-[44px] min-w-[44px] max-w-[44px] md:w-[76px] md:min-w-[76px] md:max-w-[76px] left-[72px] md:left-[96px]';
+            const col3Cls = isCombo
+                ? 'w-[42px] min-w-[42px] max-w-[42px] md:w-[82px] md:min-w-[82px] md:max-w-[82px] left-[138px] md:left-[212px]'
+                : 'w-[44px] min-w-[44px] max-w-[44px] md:w-[84px] md:min-w-[84px] md:max-w-[84px] left-[116px] md:left-[172px]';
 
             thead.innerHTML = `
                 <tr class="bg-blue-950 text-white">
-                    <th class="py-2 px-3 sticky left-0 z-10 bg-blue-950 min-w-[92px]">${roleLabel}</th>
-                    ${raceCols.map(rNo => `<th class="py-2 px-2 text-center min-w-[46px]">R${escapeHtml(rNo)}</th>`).join('')}
+                    <th onclick="setJtMatrixSort('name')" class="py-2 px-2 sticky ${col1Cls} z-30 bg-blue-950 cursor-pointer select-none hover:bg-blue-900">
+                        ${entityHeaderLabel}${sortArrow('name')}
+                    </th>
+                    <th onclick="setJtMatrixSort('remaining')" title="當天餘下出賽馬匹數量（點擊排序）" class="py-2 px-1 text-center sticky ${col2Cls} z-30 bg-blue-900 border-l border-blue-800 cursor-pointer select-none hover:bg-blue-800">
+                        <span class="md:hidden">餘${sortArrow('remaining')}</span>
+                        <span class="hidden md:inline">剩餘匹數${sortArrow('remaining')}</span>
+                    </th>
+                    <th onclick="setJtMatrixSort('points')" title="${challengeDesktopLabel}：冠12分 / 亞6分 / 季4分（點擊排序）" class="py-2 px-1 text-center sticky ${col3Cls} z-30 bg-blue-900 border-l border-r border-blue-800 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.28)] cursor-pointer select-none hover:bg-blue-800">
+                        <span class="md:hidden">分${sortArrow('points')}</span>
+                        <span class="hidden md:inline">${challengeDesktopLabel}${sortArrow('points')}</span>
+                    </th>
+                    ${raceCols.map(rNo => `<th class="py-2 px-2 text-center min-w-[44px]">R${escapeHtml(rNo)}</th>`).join('')}
                 </tr>
             `;
 
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${raceCols.length + 1}" class="py-6 px-3 text-center text-gray-400">暫無${roleLabel}出賽紀錄</td></tr>`;
+                const emptyText = isCombo
+                    ? '此賽日暫無多於 1 場的騎練組合'
+                    : `暫無${entityHeaderLabel}正選出賽紀錄`;
+                tbody.innerHTML = `<tr><td colspan="${raceCols.length + 3}" class="py-6 px-3 text-center text-gray-400">${emptyText}</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = rows.map(person => {
+            tbody.innerHTML = rows.map(item => {
                 const cellsHtml = raceCols.map(rNo => {
-                    const entry = person.byRace[rNo] || null;
+                    const entry = item.byRace[rNo] || null;
                     return `<td class="py-1.5 px-2 text-center align-middle">${getJtResultCellHtml(entry)}</td>`;
                 }).join('');
 
+                const remBadge = item.remainingCount > 0
+                    ? `<span class="inline-block min-w-[22px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-900 font-extrabold">${item.remainingCount}</span>`
+                    : `<span class="text-slate-400 font-semibold">0</span>`;
+
+                const ptsBadge = item.challengePoints > 0
+                    ? `<span class="inline-block min-w-[24px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">${item.challengePoints}</span>`
+                    : `<span class="text-slate-400 font-semibold">0</span>`;
+
+                const nameCellHtml = isCombo
+                    ? `<div class="leading-tight">
+                           <div class="font-bold text-gray-900 truncate">${escapeHtml(item.jockeyName)}</div>
+                           <div class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(item.trainerName)} <span class="text-blue-800">(${item.raceSet.size}場)</span></div>
+                       </div>`
+                    : `<span class="font-bold text-gray-900 truncate block">${escapeHtml(item.name)}</span>`;
+
                 return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-1.5 px-3 font-bold text-gray-900 sticky left-0 bg-white border-r border-gray-100">${escapeHtml(person.name)}</td>
+                    <tr class="group hover:bg-slate-50 transition">
+                        <td class="py-1.5 px-2 sticky ${col1Cls} z-10 bg-white group-hover:bg-slate-50 border-r border-gray-100" title="${escapeHtml(item.name)}">
+                            ${nameCellHtml}
+                        </td>
+                        <td class="py-1.5 px-1 text-center sticky ${col2Cls} z-10 bg-slate-50 group-hover:bg-slate-100 border-r border-gray-100">${remBadge}</td>
+                        <td class="py-1.5 px-1 text-center sticky ${col3Cls} z-10 bg-[#fffbeb] group-hover:bg-amber-50 border-r border-gray-200 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.14)]">${ptsBadge}</td>
                         ${cellsHtml}
                     </tr>
                 `;
@@ -1027,7 +1187,7 @@
             return seasonStatsCache[role][safeTrack];
         }
 
-        function extractSeasonStatsArray(payload, role = jtRole) {
+        function extractSeasonStatsArray(payload, role = jtSeasonRole) {
             if (!payload) return [];
             if (Array.isArray(payload)) return payload;
             const roleArr = role === 'trainer' ? payload.trainers : payload.jockeys;
@@ -1132,7 +1292,7 @@
         }
 
         async function loadSeasonStats(force = false) {
-            const role = jtRole === 'trainer' ? 'trainer' : 'jockey';
+            const role = jtSeasonRole === 'trainer' ? 'trainer' : 'jockey';
             const track = SEASON_TRACKS.includes(jtSeasonTrack) ? jtSeasonTrack : 'all';
             const roleLabel = role === 'trainer' ? '練馬師' : '騎師';
             const trackLabel = SEASON_TRACK_LABELS[track] || track;
@@ -1202,7 +1362,7 @@
         }
 
         function renderJtSeasonStatsTable() {
-            const role = jtRole === 'trainer' ? 'trainer' : 'jockey';
+            const role = jtSeasonRole === 'trainer' ? 'trainer' : 'jockey';
             const track = SEASON_TRACKS.includes(jtSeasonTrack) ? jtSeasonTrack : 'all';
             const roleLabel = role === 'trainer' ? '練馬師' : '騎師';
             const trackLabel = SEASON_TRACK_LABELS[track] || track;
@@ -1496,7 +1656,6 @@
             scrollToTop();
         }
 
-        // 單一場次「重刷」：只重新整理目前選取場次的即時賠率與場次資料
         async function refreshSingleRaceOdds() {
             const activeRaces = getMeetingRacesData(currentMeetingDate, currentVenueCode);
             if (activeRaces.length === 0) {
@@ -1553,7 +1712,6 @@
             document.getElementById('newMeetingBanner')?.classList.add('hidden');
         }
 
-        // 啟動時讀取並清理跨日污染嘅舊快照
         function loadAllNotes() {
             try {
                 const raw = localStorage.getItem(NOTES_STORAGE_KEY);
@@ -1814,7 +1972,6 @@
             document.getElementById('popupDoneButtons').classList.remove('hidden');
         }
 
-        // 淨化後端多賽日 platform-picks，確保每個 meeting key 同 race 嘅日期與場地完全吻合
         function sanitizePlatformMeetings(rawMeetings) {
             const cleanMeetings = {};
             if (!rawMeetings || typeof rawMeetings !== 'object') return cleanMeetings;
@@ -1852,7 +2009,6 @@
             return cleanMeetings;
         }
 
-        // 從後端讀取平台心水 JSON（支援多賽日）
         async function fetchPlatformPicks(showToast = false) {
             const reqDate = normalizeDateStr(currentMeetingDate);
             const reqVenue = normalizeVenueStr(currentVenueCode);
@@ -1892,7 +2048,6 @@
             }
         }
 
-        // 取得指定賽日及賽事 code 對應且已通過日期／場地比對的平台心水 races
         function getCurrentMeetingPlatformRaces(targetDate = currentMeetingDate, targetVenue = currentVenueCode) {
             const dCode = normalizeDateStr(targetDate);
             const vCode = normalizeVenueStr(targetVenue);
@@ -2513,7 +2668,6 @@
             return placedList;
         }
 
-        // 嚴格先校對場次日期、場地同場次編號再進行馬匹資料組裝對照
         function buildHorseLookup(snap, liveRace, targetDate = currentMeetingDate, targetVenue = currentVenueCode, expectedRaceNo = null) {
             const dCode = normalizeDateStr(targetDate);
             const vCode = normalizeVenueStr(targetVenue);
