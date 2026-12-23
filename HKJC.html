@@ -442,16 +442,28 @@
         </div>
     </main>
 
-    <!-- 手機版右下角浮動快速切換按鈕（排位表 -> 騎練 -> 筆記 -> 平台心水） -->
+    <!-- 手機版左下角浮動快速切換按鈕（切換上一頁） -->
     <button
-        id="mobileFloatingSwitchBtn"
+        id="mobileFloatingPrevBtn"
         type="button"
-        onclick="togglePageModeMobile()"
-        aria-label="切換頁面模式"
-        class="md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-indigo-900 text-white text-xs font-extrabold shadow-lg border border-indigo-700 active:scale-95 transition">
-        <span id="mobileFloatingIcon">🏇</span>
-        <span id="mobileFloatingLabel">騎練</span>
+        onclick="stepPageModeMobile(-1)"
+        aria-label="切換上一頁"
+        class="md:hidden fixed bottom-5 left-4 z-40 flex items-center gap-1.5 px-3.5 py-3 rounded-full bg-amber-600 text-white text-xs font-extrabold shadow-lg border border-amber-500 active:scale-95 transition">
+        <span id="mobileFloatingPrevIcon">⭐</span>
+        <span id="mobileFloatingPrevLabel">平台心水</span>
     </button>
+
+    <!-- 手機版右下角浮動快速切換按鈕（切換下一頁） -->
+    <button
+        id="mobileFloatingNextBtn"
+        type="button"
+        onclick="stepPageModeMobile(1)"
+        aria-label="切換下一頁"
+        class="md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-3.5 py-3 rounded-full bg-indigo-900 text-white text-xs font-extrabold shadow-lg border border-indigo-700 active:scale-95 transition">
+        <span id="mobileFloatingNextIcon">🏇</span>
+        <span id="mobileFloatingNextLabel">騎練</span>
+    </button>
+
 
     <!-- Popup Dialog：確認清空全部筆記、賽日及賽果 / 完成提示 -->
     <div id="actionPopupDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -1563,30 +1575,66 @@
             return ` <span class="text-[11px] text-gray-500 break-words">(${escapeHtml(parts.join('·'))})</span>`;
         }
 
-        function updateFloatingButtonUI() {
-            const btn = document.getElementById('mobileFloatingSwitchBtn');
-            const iconEl = document.getElementById('mobileFloatingIcon');
-            const labelEl = document.getElementById('mobileFloatingLabel');
-            if (!btn || !iconEl || !labelEl) return;
+        const PAGE_MODE_ORDER = ['odds', 'jt', 'notes', 'platform'];
+        const PAGE_MODE_META = {
+            odds: {
+                icon: '📊',
+                label: '排位表',
+                btnClass: 'bg-emerald-700 border-emerald-600'
+            },
+            jt: {
+                icon: '🏇',
+                label: '騎練',
+                btnClass: 'bg-indigo-900 border-indigo-700'
+            },
+            notes: {
+                icon: '📝',
+                label: '筆記',
+                btnClass: 'bg-blue-950 border-blue-800'
+            },
+            platform: {
+                icon: '⭐',
+                label: '平台心水',
+                btnClass: 'bg-amber-600 border-amber-500'
+            }
+        };
 
-            if (pageMode === 'odds') {
-                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-indigo-900 text-white text-xs font-extrabold shadow-lg border border-indigo-700 active:scale-95 transition';
-                iconEl.textContent = '🏇';
-                labelEl.textContent = '騎練';
-            } else if (pageMode === 'jt') {
-                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-blue-950 text-white text-xs font-extrabold shadow-lg border border-blue-800 active:scale-95 transition';
-                iconEl.textContent = '📝';
-                labelEl.textContent = '筆記';
-            } else if (pageMode === 'notes') {
-                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-amber-600 text-white text-xs font-extrabold shadow-lg border border-amber-500 active:scale-95 transition';
-                iconEl.textContent = '⭐';
-                labelEl.textContent = '平台心水';
-            } else {
-                btn.className = 'md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-4 py-3 rounded-full bg-emerald-700 text-white text-xs font-extrabold shadow-lg border border-emerald-600 active:scale-95 transition';
-                iconEl.textContent = '📊';
-                labelEl.textContent = '排位表';
+        function updateFloatingButtonUI() {
+            const idx = Math.max(0, PAGE_MODE_ORDER.indexOf(pageMode));
+            const total = PAGE_MODE_ORDER.length;
+            const prevMode = PAGE_MODE_ORDER[(idx - 1 + total) % total];
+            const nextMode = PAGE_MODE_ORDER[(idx + 1) % total];
+
+            const prevBtn = document.getElementById('mobileFloatingPrevBtn');
+            const prevIcon = document.getElementById('mobileFloatingPrevIcon');
+            const prevLabel = document.getElementById('mobileFloatingPrevLabel');
+
+            const nextBtn = document.getElementById('mobileFloatingNextBtn');
+            const nextIcon = document.getElementById('mobileFloatingNextIcon');
+            const nextLabel = document.getElementById('mobileFloatingNextLabel');
+
+            if (prevBtn && prevIcon && prevLabel) {
+                const m = PAGE_MODE_META[prevMode];
+                prevBtn.className = `md:hidden fixed bottom-5 left-4 z-40 flex items-center gap-1.5 px-3.5 py-3 rounded-full text-white text-xs font-extrabold shadow-lg border active:scale-95 transition ${m.btnClass}`;
+                prevIcon.textContent = m.icon;
+                prevLabel.textContent = m.label;
+            }
+
+            if (nextBtn && nextIcon && nextLabel) {
+                const m = PAGE_MODE_META[nextMode];
+                nextBtn.className = `md:hidden fixed bottom-5 right-4 z-40 flex items-center gap-1.5 px-3.5 py-3 rounded-full text-white text-xs font-extrabold shadow-lg border active:scale-95 transition ${m.btnClass}`;
+                nextIcon.textContent = m.icon;
+                nextLabel.textContent = m.label;
             }
         }
+
+        function stepPageModeMobile(step = 1) {
+            const idx = Math.max(0, PAGE_MODE_ORDER.indexOf(pageMode));
+            const total = PAGE_MODE_ORDER.length;
+            const targetMode = PAGE_MODE_ORDER[(idx + step + total) % total];
+            setPageMode(targetMode);
+        }
+
 
         function togglePageModeMobile() {
             if (pageMode === 'odds') setPageMode('jt');
