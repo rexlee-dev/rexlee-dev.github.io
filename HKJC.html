@@ -969,7 +969,7 @@
             return getHorseSilhouetteHtml();
         }
 
-        function renderJtOverview() {
+                function renderJtOverview() {
             renderJtMeetingBadges();
             const targetDate = normalizeDateStr(currentMeetingDate);
             const targetVenue = normalizeVenueStr(currentVenueCode);
@@ -979,7 +979,12 @@
             const isTrainer = jtTopTab === 'trainer';
             const entityHeaderLabel = isCombo ? '騎練組合' : (isTrainer ? '練馬師' : '騎師');
             const titleSuffix = isCombo ? '騎練組合（多於1場）' : `${entityHeaderLabel}全日出賽與名次`;
-            const challengeDesktopLabel = isCombo ? '組合得分' : (isTrainer ? '練馬師王分' : '騎師王分');
+            const challengeDesktopLabel = isTrainer ? '練馬師王分' : '騎師王分';
+
+            // 若由其他分頁切入騎練組合時原本按 points 排序，重設為按姓名排序
+            if (isCombo && jtMatrixSort.key === 'points') {
+                jtMatrixSort = { key: 'name', dir: 'asc' };
+            }
 
             const titleEl = document.getElementById('jtOverviewTitle');
             if (titleEl) {
@@ -1010,7 +1015,6 @@
                 const runners = Array.isArray(race.runners) ? race.runners : [];
 
                 runners.forEach(runner => {
-                    // 排除退出馬與後備馬
                     const isScr = (runner.status === 'SCR' || runner.status === 'SCRATCHED' || runner.winOdds === 'SCR');
                     if (isScr || isReserveHorse(runner)) return;
 
@@ -1019,14 +1023,12 @@
 
                     let key = '';
                     let displayName = '';
-                    let subName = '';
 
                     if (isCombo) {
                         if (!jockeyName || jockeyName === '-' || jockeyName === '---') return;
                         if (!trainerName || trainerName === '-' || trainerName === '---') return;
                         key = `${jockeyName}__${trainerName}`;
                         displayName = `${jockeyName} × ${trainerName}`;
-                        subName = trainerName;
                     } else {
                         const rawName = isTrainer ? trainerName : jockeyName;
                         if (!rawName || rawName === '-' || rawName === '---') return;
@@ -1058,7 +1060,7 @@
                     const hasNumericPos = (!isNaN(posNum) && posNum >= 1 && /^\d+$/.test(rawPos));
                     const hasAnyResultStr = (rawPos !== '' && rawPos !== '0' && rawPos !== '-' && rawPos !== '---');
 
-                    if (hasNumericPos) {
+                    if (!isCombo && hasNumericPos) {
                         item.challengePoints += getChallengePointsByPos(posNum);
                     }
                     if (!hasAnyResultStr && !isRaceFinished) {
@@ -1075,19 +1077,17 @@
 
             let rows = Array.from(entityMap.values());
 
-            // 騎練組合模式：只保留同一騎師與同一練馬師有多於 1 場（>1場）賽事的組合
             if (isCombo) {
                 rows = rows.filter(item => item.raceSet.size > 1);
             }
 
-            // 排序
             rows.sort((a, b) => {
                 if (jtMatrixSort.key === 'remaining') {
                     const diff = a.remainingCount - b.remainingCount;
                     if (diff !== 0) return jtMatrixSort.dir === 'desc' ? -diff : diff;
-                    return b.challengePoints - a.challengePoints || a.name.localeCompare(b.name, 'zh-HK');
+                    return (!isCombo ? b.challengePoints - a.challengePoints : 0) || a.name.localeCompare(b.name, 'zh-HK');
                 }
-                if (jtMatrixSort.key === 'points') {
+                if (!isCombo && jtMatrixSort.key === 'points') {
                     const diff = a.challengePoints - b.challengePoints;
                     if (diff !== 0) return jtMatrixSort.dir === 'desc' ? -diff : diff;
                     return b.remainingCount - a.remainingCount || a.name.localeCompare(b.name, 'zh-HK');
@@ -1101,39 +1101,42 @@
                 return jtMatrixSort.dir === 'desc' ? ' ↓' : ' ↑';
             };
 
-            // 凍結欄位寬度與 left 偏移（組合名稱較長，稍微加寬第一欄）
             const col1Cls = isCombo
                 ? 'w-[96px] min-w-[96px] max-w-[96px] md:w-[138px] md:min-w-[138px] md:max-w-[138px] left-0'
                 : 'w-[72px] min-w-[72px] max-w-[72px] md:w-[96px] md:min-w-[96px] md:max-w-[96px] left-0';
             const col2Cls = isCombo
                 ? 'w-[42px] min-w-[42px] max-w-[42px] md:w-[74px] md:min-w-[74px] md:max-w-[74px] left-[96px] md:left-[138px]'
                 : 'w-[44px] min-w-[44px] max-w-[44px] md:w-[76px] md:min-w-[76px] md:max-w-[76px] left-[72px] md:left-[96px]';
-            const col3Cls = isCombo
-                ? 'w-[42px] min-w-[42px] max-w-[42px] md:w-[82px] md:min-w-[82px] md:max-w-[82px] left-[138px] md:left-[212px]'
-                : 'w-[44px] min-w-[44px] max-w-[44px] md:w-[84px] md:min-w-[84px] md:max-w-[84px] left-[116px] md:left-[172px]';
+            const col3Cls = 'w-[44px] min-w-[44px] max-w-[44px] md:w-[84px] md:min-w-[84px] md:max-w-[84px] left-[116px] md:left-[172px]';
+
+            const col2ShadowCls = isCombo ? 'border-r shadow-[2px_0_5px_-2px_rgba(15,23,42,0.28)]' : '';
+            const pointsHeaderHtml = isCombo
+                ? ''
+                : `<th onclick="setJtMatrixSort('points')" title="${challengeDesktopLabel}：冠12分 / 亞6分 / 季4分（點擊排序）" class="py-2 px-1 text-center sticky ${col3Cls} z-30 bg-blue-900 border-l border-r border-blue-800 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.28)] cursor-pointer select-none hover:bg-blue-800">
+                       <span class="md:hidden">分${sortArrow('points')}</span>
+                       <span class="hidden md:inline">${challengeDesktopLabel}${sortArrow('points')}</span>
+                   </th>`;
 
             thead.innerHTML = `
                 <tr class="bg-blue-950 text-white">
                     <th onclick="setJtMatrixSort('name')" class="py-2 px-2 sticky ${col1Cls} z-30 bg-blue-950 cursor-pointer select-none hover:bg-blue-900">
                         ${entityHeaderLabel}${sortArrow('name')}
                     </th>
-                    <th onclick="setJtMatrixSort('remaining')" title="當天餘下出賽馬匹數量（點擊排序）" class="py-2 px-1 text-center sticky ${col2Cls} z-30 bg-blue-900 border-l border-blue-800 cursor-pointer select-none hover:bg-blue-800">
+                    <th onclick="setJtMatrixSort('remaining')" title="當天餘下出賽馬匹數量（點擊排序）" class="py-2 px-1 text-center sticky ${col2Cls} z-30 bg-blue-900 border-l border-blue-800 ${col2ShadowCls} cursor-pointer select-none hover:bg-blue-800">
                         <span class="md:hidden">餘${sortArrow('remaining')}</span>
                         <span class="hidden md:inline">剩餘匹數${sortArrow('remaining')}</span>
                     </th>
-                    <th onclick="setJtMatrixSort('points')" title="${challengeDesktopLabel}：冠12分 / 亞6分 / 季4分（點擊排序）" class="py-2 px-1 text-center sticky ${col3Cls} z-30 bg-blue-900 border-l border-r border-blue-800 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.28)] cursor-pointer select-none hover:bg-blue-800">
-                        <span class="md:hidden">分${sortArrow('points')}</span>
-                        <span class="hidden md:inline">${challengeDesktopLabel}${sortArrow('points')}</span>
-                    </th>
+                    ${pointsHeaderHtml}
                     ${raceCols.map(rNo => `<th class="py-2 px-2 text-center min-w-[44px]">R${escapeHtml(rNo)}</th>`).join('')}
                 </tr>
             `;
 
+            const frozenColCount = isCombo ? 2 : 3;
             if (rows.length === 0) {
                 const emptyText = isCombo
                     ? '此賽日暫無多於 1 場的騎練組合'
                     : `暫無${entityHeaderLabel}正選出賽紀錄`;
-                tbody.innerHTML = `<tr><td colspan="${raceCols.length + 3}" class="py-6 px-3 text-center text-gray-400">${emptyText}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${raceCols.length + frozenColCount}" class="py-6 px-3 text-center text-gray-400">${emptyText}</td></tr>`;
                 return;
             }
 
@@ -1158,18 +1161,24 @@
                        </div>`
                     : `<span class="font-bold text-gray-900 truncate block">${escapeHtml(item.name)}</span>`;
 
+                const remCellShadow = isCombo ? 'border-gray-200 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.14)]' : 'border-gray-100';
+                const pointsCellHtml = isCombo
+                    ? ''
+                    : `<td class="py-1.5 px-1 text-center sticky ${col3Cls} z-10 bg-[#fffbeb] group-hover:bg-amber-50 border-r border-gray-200 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.14)]">${ptsBadge}</td>`;
+
                 return `
                     <tr class="group hover:bg-slate-50 transition">
                         <td class="py-1.5 px-2 sticky ${col1Cls} z-10 bg-white group-hover:bg-slate-50 border-r border-gray-100" title="${escapeHtml(item.name)}">
                             ${nameCellHtml}
                         </td>
-                        <td class="py-1.5 px-1 text-center sticky ${col2Cls} z-10 bg-slate-50 group-hover:bg-slate-100 border-r border-gray-100">${remBadge}</td>
-                        <td class="py-1.5 px-1 text-center sticky ${col3Cls} z-10 bg-[#fffbeb] group-hover:bg-amber-50 border-r border-gray-200 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.14)]">${ptsBadge}</td>
+                        <td class="py-1.5 px-1 text-center sticky ${col2Cls} z-10 bg-slate-50 group-hover:bg-slate-100 border-r ${remCellShadow}">${remBadge}</td>
+                        ${pointsCellHtml}
                         ${cellsHtml}
                     </tr>
                 `;
             }).join('');
         }
+
 
         // ==========================================
         // 騎練頁下部分：騎師 <-> 練馬師 賽季統計 (25/26 & 26/27 + 場地篩選 + 位置/勝率/位置率)
